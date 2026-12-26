@@ -188,7 +188,7 @@ node infra/demo/package.cjs --maps "$MAP_ROOT" --output "$OUT" &&
 
 复用源码或基于源码二次开发时，请按 MIT 许可证的要求，在所有副本或实质性部分中保留版权声明和许可声明。
 
-也请在项目中显著标注来源 **WZBC MC / WZBC-Web**。使用后，欢迎通过 [GitHub Issues](https://github.com/WZBCMC/wzbcmc-site-v5/issues) 或社团邮箱 [wzbcminecraftclub@163.com](mailto:wzbcminecraftclub@163.com) 通知作者。显著标注来源和使用通知均为自愿。
+也请在项目中显著标注来源 **WZBC MC / WZBC-Web**。使用后，欢迎通过 [GitHub Issues](https://github.com/WZBCMC/wzbcmc-site-v5/issues) 或邮箱 [h1175234170@gmail.com](mailto:h1175234170@gmail.com) 通知作者。显著标注来源和使用通知均为自愿。
 
 ## 联系与声明
 
