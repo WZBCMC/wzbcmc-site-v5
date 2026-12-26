@@ -19,8 +19,8 @@ export function initAhead(root: ParentNode = document): void {
   root.querySelectorAll('img[data-ahead]').forEach((image) => watch.observe(image));
 }
 
-export type SkySources = Readonly<Record<Sky, readonly [src: string, srcset: string]>>;
-const dress = (image: HTMLImageElement, [src, srcset]: SkySources[Sky]): void => { image.srcset = srcset; image.src = src; };
+export type SkySources = Readonly<Record<Sky, readonly [src: string, srcset: string, alt?: string]>>;
+const dress = (image: HTMLImageElement, [src, srcset, alt]: SkySources[Sky]): void => { image.srcset = srcset; image.src = src; if (alt) image.alt = alt; };
 
 /** 把一块背景换成 sky 那一张 */
 export async function changeSkyPhoto(frame: HTMLElement, sky: Sky): Promise<void> {

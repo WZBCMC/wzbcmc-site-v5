@@ -5,7 +5,7 @@ import { changeSkyPhoto, initAhead } from '../src/scripts/ahead';
 import { __setReducedMotion } from './setup';
 
 const source = (path: string): string => readFileSync(resolve(process.cwd(), 'src', path), 'utf8');
-const sources = { day: ['/day.webp', '/day-960.webp 960w'], dusk: ['/dusk.webp', '/dusk-960.webp 960w'], night: ['/night.webp', '/night-960.webp 960w'], rain: ['/rain.webp', '/rain-960.webp 960w'] };
+const sources = { day: ['/day.webp', '/day-960.webp 960w', '白天校园'], dusk: ['/dusk.webp', '/dusk-960.webp 960w', '傍晚校园'], night: ['/night.webp', '/night-960.webp 960w', '晴夜校园'], rain: ['/rain.webp', '/rain-960.webp 960w', '雨天校园'] };
 const frame = (): HTMLElement => document.querySelector('[data-sky-photo]')!, shown = (): (string | null)[] => [...frame().querySelectorAll('img')].map((image) => image.getAttribute('src'));
 const place = (top: number): void => { frame().getBoundingClientRect = () => ({ top, bottom: top + 900 }) as DOMRect; };
 let decodes: (() => void)[];
@@ -14,7 +14,7 @@ beforeEach(() => {
   __setReducedMotion(false); decodes = [];
   Object.defineProperty(globalThis, 'innerHeight', { value: 900, configurable: true, writable: true });
   (HTMLImageElement.prototype as { decode?: () => Promise<void> }).decode = () => new Promise((done) => { decodes.push(done); });
-  document.body.innerHTML = `<div data-sky-photo='${JSON.stringify(sources)}' data-sky="day"><img src="/day.webp" srcset="/day-960.webp 960w" alt=""></div>`;
+  document.body.innerHTML = `<div data-sky-photo='${JSON.stringify(sources)}' data-sky="day"><img src="/day.webp" srcset="/day-960.webp 960w" alt="白天校园"></div>`;
 });
 afterEach(() => { vi.restoreAllMocks(); delete (HTMLImageElement.prototype as { decode?: unknown }).decode; });
 const settle = async (): Promise<void> => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
@@ -32,11 +32,12 @@ describe('「三步，走进来」和收尾的天空', () => {
     decodes.shift()!(); await change; await settle();
     expect(shown()).toEqual(['/night.webp']);
     expect(frame().querySelector('img')!.srcset).toBe('/night-960.webp 960w');
+    expect(frame().querySelector('img')!.alt).toBe('晴夜校园');
   });
   it('离得还远时只换地址，不提前下载解码', async () => {
     place(4000);
     await changeSkyPhoto(frame(), 'dusk');
-    expect([shown(), decodes.length]).toEqual([['/dusk.webp'], 0]);
+    expect([shown(), decodes.length, frame().querySelector('img')!.alt]).toEqual([['/dusk.webp'], 0, '傍晚校园']);
   });
   it('等图的时候天色又变了，只认最后一次', async () => {
     place(100);

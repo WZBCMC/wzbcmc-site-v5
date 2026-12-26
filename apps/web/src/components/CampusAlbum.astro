@@ -53,7 +53,7 @@ const plan = (name: string): { src: string; srcset: string } => { const large = 
       <p class="doors"><a class="u" href={map2dHref}>打开 2D 地图</a><a class="u" href={map3dHref}>打开 3D 地图</a></p>
     </div>
     <div class="site-plan">
-      <div class="site-image" data-plan-view>{(['clay', 'color'] as const).map((face) => <img class={`is-${face}`} {...plan(face)} data-night={Object.values(plan(`${face}-night`)).join('|')} sizes="(max-width: 820px) 100vw, 64vw" width="1720" height="1760" alt={face === 'clay' ? '校园总平面素模图，正北朝上' : ''} loading="lazy" decoding="async">)}</div>
+      <div class="site-image" data-plan-view>{(['clay', 'color'] as const).map((face) => <img class={`is-${face}`} {...plan(face)} data-night={Object.values(plan(`${face}-night`)).join('|')} sizes="(max-width: 820px) 100vw, 64vw" width="1720" height="1760" alt={face === 'clay' ? '校园总平面素模图，正北朝上' : '校园总平面上色图，正北朝上'} loading="lazy" decoding="async">)}</div>
     </div>
   </section>
 

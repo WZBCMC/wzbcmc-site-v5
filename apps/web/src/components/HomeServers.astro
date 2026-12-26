@@ -11,7 +11,7 @@ const pending = demoMode ? '状态未接入' : '查询中';
 <section class="server-bar glass" data-lens="bar" data-leave aria-label="服务器地址与状态">
   {servers.map((server) => <article class="home-server" data-server-card={server.id} data-state={demoMode ? 'off' : 'querying'} aria-labelledby={`home-${server.id}-title`}>
     <div class="home-server-id" data-motd-tip>
-      <span class="server-icon"><img src="/assets/logo-mark-160.webp" width="44" height="44" alt="" data-server-icon={server.id} decoding="async"></span>
+      <span class="server-icon"><img src="/assets/logo-mark-160.webp" width="44" height="44" alt={`${server.name}图标`} aria-hidden="true" data-server-icon={server.id} decoding="async"></span>
       <h2 id={`home-${server.id}-title`}>{server.name}<small data-server-label>{pending}</small></h2>
       <p class="home-server-motd" data-server-motd={server.id} data-plain>{demoMode ? '' : `MOTD ${pending}`}</p>
     </div>

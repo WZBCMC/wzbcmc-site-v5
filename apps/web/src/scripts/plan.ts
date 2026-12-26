@@ -63,7 +63,7 @@ export function initPlan(): void {
   // —— 备图 ——
   // 圆洞里的那一张先空着，等快滚到了才给地址：不在页面里的图不认懒加载，一给地址就会马上下载整张大图
   const picture = document.createElement('img');
-  picture.sizes = colour.sizes; picture.alt = ''; picture.width = colour.width; picture.height = colour.height; picture.decoding = 'async'; picture.dataset.night = colour.dataset.night ?? '';
+  picture.sizes = colour.sizes; picture.alt = colour.alt; picture.setAttribute('aria-hidden', 'true'); picture.width = colour.width; picture.height = colour.height; picture.decoding = 'async'; picture.dataset.night = colour.dataset.night ?? '';
   const images = [clay, colour, picture], day = [clay, colour, colour].map((image): readonly [string, string] => [image.getAttribute('src') ?? '', image.srcset]);
   const decoded = (image: HTMLImageElement): Promise<void> => { image.loading = 'eager'; return image.decode().catch(() => undefined); };
   const wear = (image: HTMLImageElement, i: number, sky: string | undefined): void => {

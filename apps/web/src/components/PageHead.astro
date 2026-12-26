@@ -6,7 +6,7 @@ const { crumb, title, lead, photo, focus = '50% 50%', parent } = Astro.props;
 const parts: string[] = title.split('|'); // 标题里的 | 表示窄屏可以在这里换行，不会显示出来
 ---
 <div class:list={['page-head', { 'page-head-plain': !photo }]} style={`--focus:${focus}`}>
-{photo ? <Photo id={photo} sizes="100vw" alt="" eager class="page-photo" /> : <img class="page-model" src="/assets/album/axo.webp" srcset="/assets/album/axo-800.webp 800w, /assets/album/axo.webp 1420w" sizes="(max-width: 860px) 100vw, 52vw" width="1420" height="960" alt="" decoding="async">}
+{photo ? <Photo id={photo} sizes="100vw" eager class="page-photo" /> : <img class="page-model" src="/assets/album/axo.webp" srcset="/assets/album/axo-800.webp 800w, /assets/album/axo.webp 1420w" sizes="(max-width: 860px) 100vw, 52vw" width="1420" height="960" alt="温州商学院校园复建立体素模图" decoding="async">}
 <div class="wrap page-head-text">
 <nav class="breadcrumb" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span>{parent && <><a href={parent.href}>{parent.name}</a><span aria-hidden="true">/</span></>}<span aria-current="page">{crumb}</span></nav>
 <h1>{parts.map((part, index) => <Fragment>{index > 0 && <wbr>}{part}</Fragment>)}</h1>

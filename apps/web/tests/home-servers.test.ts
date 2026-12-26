@@ -29,7 +29,7 @@ describe('023 homepage server board', () => {
   });
   it('uses the club emblem until a server icon arrives, at one fixed size', () => {
     const component = source('components/HomeServers.astro'), css = source('styles/home.css');
-    expect(component).toContain('src="/assets/logo-mark-160.webp" width="44" height="44" alt="" data-server-icon={server.id}');
+    expect(component).toContain('src="/assets/logo-mark-160.webp" width="44" height="44" alt={`${server.name}图标`} aria-hidden="true" data-server-icon={server.id}');
     expect(component).not.toContain('<ServerSignal');
     expect(css).toContain('.server-icon img { width: 44px; height: 44px; object-fit: cover;');
   });

@@ -21,7 +21,7 @@ const scenes: readonly Scene[] = [
     </figure>)}
   </div>
   <div class="walk-dock slab" role="group" aria-label="选择场景" data-carousel-dots hidden>
-    {scenes.map((scene, index) => <button type="button" data-carousel-dot={index}><img src={photos[scene.photo].thumb} width="480" height="280" alt="" loading="lazy" decoding="async"><span>{scene.name}</span></button>)}
+    {scenes.map((scene, index) => <button type="button" data-carousel-dot={index}><img src={photos[scene.photo].thumb} width="480" height="280" alt={`${scene.name}实景`} aria-hidden="true" loading="lazy" decoding="async"><span>{scene.name}</span></button>)}
     <button type="button" class="walk-toggle" data-carousel-toggle aria-label="暂停轮播"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="pause-mark" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="play-mark" d="M4 2h3v2h2v2h2v4H9v2H7v2H4z"/></svg></button>
   </div>
   <p class="walk-message" role="status" aria-live="polite" data-carousel-status></p>

@@ -8,6 +8,6 @@ import Photo from './Photo.astro';
 import { skyIds, type Sky } from '../lib/sky';
 import { photos, srcset, type PhotoId } from '../lib/photos';
 type Props = Record<Sky, PhotoId>;
-const sources = Object.fromEntries(skyIds.map((id) => [id, [photos[Astro.props[id]].src, srcset(Astro.props[id])]]));
+const sources = Object.fromEntries(skyIds.map((id) => [id, [photos[Astro.props[id]].src, srcset(Astro.props[id]), photos[Astro.props[id]].alt]]));
 ---
-<div class="sky-photo" data-sky-photo={JSON.stringify(sources)}><Photo id={Astro.props.day} sizes="100vw" alt="" ahead /><script is:inline>(function(f,k){var i=f.querySelector('img'),p=JSON.parse(f.dataset.skyPhoto)[k];f.dataset.sky=p?k:'day';if(p&&k!=='day'){i.srcset=p[1];i.src=p[0]}})(document.currentScript.parentNode,document.documentElement.dataset.sky)</script></div>
+<div class="sky-photo" data-sky-photo={JSON.stringify(sources)}><Photo id={Astro.props.day} sizes="100vw" ahead /><script is:inline>(function(f,k){var i=f.querySelector('img'),p=JSON.parse(f.dataset.skyPhoto)[k];f.dataset.sky=p?k:'day';if(p&&k!=='day'){i.srcset=p[1];i.src=p[0];if(p[2])i.alt=p[2]}})(document.currentScript.parentNode,document.documentElement.dataset.sky)</script></div>

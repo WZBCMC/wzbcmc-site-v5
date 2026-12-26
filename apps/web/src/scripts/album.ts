@@ -29,7 +29,7 @@ export function initLightbox(): void {
     if (!link) return;
     view.classList.remove('is-full');
     image.width = Number(thumb?.getAttribute('width') ?? 0); image.height = Number(thumb?.getAttribute('height') ?? 0);
-    image.alt = thumb?.alt ?? '';
+    image.alt = thumb?.alt || '放大查看校园复建照片';
     image.src = thumb?.currentSrc || link.href;
     if (image.src !== link.href) {
       const wanted = index, sharp = new Image();

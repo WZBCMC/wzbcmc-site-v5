@@ -32,7 +32,7 @@ const pin = (at: (typeof places)[number]['at']): string => { const p = pinOn(ove
       <div class="desk-frame" data-desk-frame>
         <div class="still still-3d" data-desk-still><img src={stamped(stills['3d'].file)} width="1200" height="861" alt={`校园立体沙盘：${names.track}、${names.sign}、水渠与高楼，从西边高处望过去`} loading="lazy" decoding="async"></div>
         <div class="marks" data-desk-marks>
-          <ol class="pins" aria-label="校园里的八处地点">{places.map((place) => <li style={pin(place.at)}><a href={`/campus.html#spot-${place.id}`}><img src={photos[place.photo].thumb} width="480" height="280" alt="" loading="lazy" decoding="async"><span>{place.name}</span></a></li>)}</ol>
+          <ol class="pins" aria-label="校园里的八处地点">{places.map((place) => <li style={pin(place.at)}><a href={`/campus.html#spot-${place.id}`}><img src={photos[place.photo].thumb} width="480" height="280" alt={`${place.name}实景`} aria-hidden="true" loading="lazy" decoding="async"><span>{place.name}</span></a></li>)}</ol>
         </div>
       </div>
       <div class="desk-words" data-desk-words>

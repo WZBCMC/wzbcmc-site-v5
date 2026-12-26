@@ -18,7 +18,7 @@ const clips = (list?: readonly Clip[]): Clip[] | undefined => list?.map((clip) =
     </picture>
     {glow && <picture class="night-glow">
       <source media={narrowScreen} srcset={stamped(glow.narrow.src)} width={glow.narrow.width} height={glow.narrow.height}>
-      <img src={stamped(glow.wide.src)} width={glow.wide.width} height={glow.wide.height} alt="" loading="lazy" decoding="async">
+      <img src={stamped(glow.wide.src)} width={glow.wide.width} height={glow.wide.height} alt="晴夜校园灯光提亮层" aria-hidden="true" loading="lazy" decoding="async">
     </picture>}
     {video && <video data-clips={JSON.stringify({ wide: clips(video.wide), narrow: clips(video.narrow) })} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture disableRemotePlayback></video>}
   </div>; })}
