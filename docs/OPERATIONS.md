@@ -267,7 +267,7 @@ WZBC_API_ROOT=/www/deploy/wzbcmc-api
 SkinNexus 原生 `invitation_codes` 表没有 `code` 单列唯一索引。可直接通过 SkinNexus 管理后台添码。使用 `import-invite-codes.php` 批量导入前，必须确认已有完整的 `UNIQUE(code)` 并通过预检。
 
 仅替换本站 api-locations.conf 派生副本，核对 fastcgi.conf 将 SCRIPT_FILENAME 指向改写后的
-/api/index.php 并保留原 REQUEST_URI，nginx -t 通过后 reload。验证四个端点、JSON 404、
+/api/index.php 并保留原 REQUEST_URI，nginx -t 通过后 reload。验证六个端点、JSON 404、
 429/Retry-After、私有文件不可访问及地图路由。切换时新旧限流文件不共享额度。
 上线前同步邀请页告知，安排每日按批准期限清理 claim 日志。回滚先关闭领取，停新任务，
 恢复匹配的 API、配置与 Nginx 副本并复验。旧版依赖 Skin 配置且记录明文，切勿直接恢复领取。

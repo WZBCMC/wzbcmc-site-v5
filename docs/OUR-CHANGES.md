@@ -16,7 +16,7 @@
 | `sync-046` | 我们 | 移植上游 046 的地图 location 修正 | 已合并 |
 | `content-01` | 我们 | 备案号/隐私告知/友链/图标/校内入口/宝塔放行 | 已合并（含全部后续内容改动） |
 
-仓库：私有仓库 `YimingZhanshen/wzbcmc-site-v2`。
+公开仓库：`WZBCMC/wzbcmc-site-v5`。
 
 ---
 
@@ -41,7 +41,7 @@
 
 | 路径 | 是什么 | 组件文档 |
 | --- | --- | --- |
-| `infra/api/` | 同站 PHP API（3 个端点 + lib） | `infra/api/README.md` |
+| `infra/api/` | 同站 PHP API（6 个端点 + lib） | `infra/api/README.md` |
 | `infra/seo/` | SEO 后处理 `optimize.cjs`、IndexNow 提交器、nginx 变体 | `infra/seo/README.md` |
 | `infra/nginx/legacy-redirects.conf` | 旧路径 301/410 收敛 | `infra/nginx/README.md` |
 | `apps/web/src/pages/school.astro` | 校内常用入口页 | 本手册 |

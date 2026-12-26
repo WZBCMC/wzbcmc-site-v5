@@ -6,7 +6,7 @@
 
 - 对外域名：`wzbcmc.cn` / `www.wzbcmc.cn`（canonical 统一为 `https://www.wzbcmc.cn`）
 - 站点定位：社团官网 + 校园复建地图入口 + 服务器状态 + 皮肤站/邀请码入口 + 校内常用入口
-- 形态：**纯静态多页站**（Astro 预渲染）+ **同站 PHP API**（源码 4 个端点，天气待部署）
+- 形态：**纯静态多页站**（Astro 预渲染）+ **同站 PHP API**（6 个端点：服务器状态、天气、皮肤站统计、校内领码、校外申请与回执）
 
 ### 三代历史（读代码时会遇到的历史包袱）
 
@@ -33,7 +33,7 @@
 ## 三、目录导览
 
 ```
-wzbcmc-site-v2/
+wzbcmc-site-v5/
 ├── apps/web/                    Astro 应用（页面源码在这里）
 │   ├── src/pages/               12 个官网页面 .astro，另有 2 个地图页
 │   ├── src/components/          30 个页面区块（含我们新增的 SkinStats.astro）

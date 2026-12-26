@@ -27,9 +27,9 @@
 
 ```
 项目是什么     温州商学院 Minecraft 社团官网（wzbcmc.cn / www.wzbcmc.cn）
-技术形态       Astro 静态多页站  +  同站 PHP API（3 个端点）
+技术形态       Astro 静态多页站  +  同站 PHP API（6 个端点）
 线上在哪       150.158.12.29（腾讯云上海，宝塔面板）
-代码在哪       GitHub 私有仓库 YimingZhanshen/wzbcmc-site-v2
+代码在哪       GitHub 公开仓库 WZBCMC/wzbcmc-site-v5
 从哪条分支      demo-01（上游作者分支）→ content-01 等我们的分支
 
 最短路径：
@@ -68,7 +68,7 @@
 | `docs/OPERATIONS.md` | 当前有效 | 构建链、部署、回滚、日常检查、**故障排查手册** |
 | `docs/INFRASTRUCTURE.md` | 当前有效 | 服务器、域名/DNS、证书、nginx 布局、宝塔注意、数据库、凭据 |
 | `docs/ROADMAP.md` | 当前有效 | 未来规划、已决定暂不修的缺陷、运维缺口 |
-| `infra/api/README.md` | 当前有效 | 三个 API 端点的契约与加固 |
+| `infra/api/README.md` | 当前有效 | 六个 API 端点的契约与加固 |
 | `infra/nginx/README.md` | 当前有效 | nginx 片段分工、include 关系、宝塔行为边界 |
 | `infra/seo/README.md` | 当前有效 | SEO 后处理与 IndexNow |
 | `ASSET_RIGHTS.md` | 当前有效 | 素材授权清单 + 2026-09-20 决策记录 |
@@ -87,7 +87,7 @@
 
 | 位置 | 覆盖内容 |
 | --- | --- |
-| [`infra/api/README.md`](../infra/api/README.md) | 三个 API 端点的契约、加固策略（限流/防枚举/审计日志）、只读兜底 |
+| [`infra/api/README.md`](../infra/api/README.md) | 六个 API 端点的契约、加固策略（限流/防枚举/审计日志）、只读兜底 |
 | [`infra/nginx/README.md`](../infra/nginx/README.md) | nginx 片段的分工、线上 include 关系、宝塔面板的行为边界 |
 | [`infra/seo/README.md`](../infra/seo/README.md) | SEO 后处理做了什么、为什么这么做、怎么复现 |
 | [`infra/maps/README.md`](../infra/maps/README.md) | 地图制品的准备与校验（上游） |
