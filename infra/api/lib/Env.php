@@ -3,13 +3,7 @@ declare(strict_types=1);
 
 namespace WzbcApi;
 
-/**
- * 容错解析 Laravel 风格的 .env。
- *
- * 刻意不用 parse_ini_file()：宝塔皮肤的 .env 里存在 APP_KEY=base64:xxx= 这类值，
- * 会让 ini 解析器直接抛语法错误（已实测）。这里的解析规则与皮肤站自己的
- * public/code/index.php 保持一致：按第一个 = 切分、去引号、跳过注释与非法键名。
- */
+/** 解析独立数据库配置，按首个等号切分，保留值中的等号。 */
 final class Env
 {
     public static function database(): array
@@ -19,8 +13,10 @@ final class Env
             return $settings;
         }
         $path = getenv('WZBC_DB_ENV');
-        // A broken explicit configuration must never escalate to the legacy account.
-        return $settings = self::databaseFile($path === false ? SKIN_ENV_PATH : $path);
+        if ($path === false || trim($path) === '') {
+            throw new \RuntimeException('missing_db_env');
+        }
+        return $settings = self::databaseFile($path);
     }
 
     public static function databaseFile(string $path): array

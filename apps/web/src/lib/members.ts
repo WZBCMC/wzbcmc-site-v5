@@ -24,7 +24,7 @@ export interface MemberShot {
 
 export const memberShots: readonly MemberShot[] = [
   {
-    // 18 号：photo/2025-05-19_22.19.40.png，红砖楼前台阶上的 8 人合影。
+    // 18 号：photo/2025-05-19_22.19.40.png，博闻楼前台阶上的 8 人合影。
     // 项目负责人 2026-12-24 确认：「18 号 8 人合影已有授权」。
     id: 'group-2025-05-19',
     src: '/assets/members/group-2025-05-19.webp',
@@ -32,9 +32,9 @@ export const memberShots: readonly MemberShot[] = [
     width: 1920,
     height: 1027,
     title: '台阶上的合影',
-    alt: '八位社员的游戏角色并排坐在红砖楼前的台阶上，头顶是大片云和蓝天',
+    alt: '八位社员的游戏角色并排坐在博闻楼前的台阶上，头顶是大片云和蓝天',
     author: '',
-    note: '八位社员，坐在红砖楼前的台阶上。',
+    note: '八位社员坐在博闻楼前的台阶上。',
     close: { src: '/assets/members/group-2025-05-19-close.webp', width: 1000, height: 280, alt: '合影近景：八个角色并排坐着，皮肤各不相同' },
     consentConfirmed: true
   }

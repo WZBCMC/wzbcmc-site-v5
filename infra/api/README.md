@@ -36,17 +36,16 @@ config.php 参见 config.example.php，两个开关默认开启，关闭返回 5
 
 ### 独立只读连接
 
-FPM 池设置 WZBC_DB_ENV 为站外只读文件的绝对路径。字段为 DB_HOST、DB_PORT、
-DB_DATABASE、DB_USERNAME、DB_PASSWORD 和可选 DB_PREFIX，使用简单 KEY=VALUE，
-不做变量替换。仅在未设置 WZBC_DB_ENV 时兼容旧 WZBC_SKIN_ENV 路径，显式路径错误返回 503。
-继续执行 SET SESSION TRANSACTION READ ONLY。仅授予下列 SELECT，保留本机来源限制。
+FPM 池必须显式设置 `WZBC_DB_ENV`，指向站点根目录外的 SkinNexus MySQL 专用只读配置文件（绝对路径）。
+使用简单 KEY=VALUE，不做变量替换。必填 DB_HOST、DB_PORT、DB_DATABASE、DB_USERNAME、DB_PASSWORD。
+SkinNexus 表无前缀，DB_PREFIX 可省略，默认空字符串。路径未设置、文件不可读或缺少必填键时，需要查库的请求返回 503，不回退到旧站配置。
+保留本机来源限制和 `SET SESSION TRANSACTION READ ONLY`。
 
-- invitation_codes 的 description、used_by、code
-- users 的 uid、permission、last_sign_at 和 players 的 uid、name
-- textures 的 type，披风按 type=cape 统计
+官网只读账户的 SELECT 列为 `invitation_codes(description,used_by,code)`（按 `ORDER BY id` 取首条，按列授权还须包含 `invitation_codes.id`）、`users(id,permission,last_sign_at,updated_at)`、`players(id,uid,name,created_at,updated_at)` 和 `textures(type)`。无需授权 `invite_applications`、`ygg_tokens` 或 `web_sessions`。
 
+皮肤和披风分别按 `type='skin'` 和 `type='cape'` 统计。最近角色按角色更新时间排序，缺失时依次取用户签到时间、用户更新时间、角色创建时间，同一时间按角色 ID 降序，最多 8 个。封禁用户不计入用户数和最近角色，角色总数仍统计全表。
 统计缓存最多 300 秒，下游按剩余秒数裁剪，冷请求由非阻塞锁内二次检查保护，忙时若仍无缓存返回 503。
-切换数据源前在隔离环境核对表前缀、字段及核销语义，SkinNexus 不能假定表结构相同。
+名单领取只查匹配且非空的 description 和 used_by = 0，不核销、不返回校外审批生成的 NULL 描述码。
 
 ### 状态快照
 
@@ -78,6 +77,8 @@ logs/claim-YYYY-MM-DD.log 仅含 UTC 时间、随机事件号、结果和按日�
 上线前同步邀请页隐私告知，并核查 Nginx/FPM 访问日志策略。
 
 ## 导入工具
+
+SkinNexus 原生 `invitation_codes` 表没有 `code` 单列唯一索引。可直接通过 SkinNexus 管理后台添码。使用 `import-invite-codes.php` 批量导入前，必须确认已有完整的 `UNIQUE(code)` 并通过预检。
 
 仅限授权 CLI 操作员，使用独立 SELECT/INSERT 账户和 InnoDB，其他发码方须共用
 MySQL 命名锁或停止写入。私有 WZBC_IMPORT_STATE 默认 /www/deploy/wzbcmc-import，

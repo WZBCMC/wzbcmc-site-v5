@@ -42,7 +42,7 @@ function fixtureDb(): FixtureDb
     $pdo->sqliteCreateFunction('GET_LOCK', fn() => 1, 2);
     $pdo->sqliteCreateFunction('RELEASE_LOCK', fn() => 1, 1);
     $pdo->sqliteCreateFunction('NOW', fn() => time(), 0);
-    $pdo->exec("CREATE TABLE invitation_codes(code TEXT UNIQUE, generated_at INTEGER, used_by INTEGER, description TEXT);
+    $pdo->exec("CREATE TABLE invitation_codes(id INTEGER PRIMARY KEY, code TEXT UNIQUE, generated_at INTEGER, used_by INTEGER, description TEXT);
         ATTACH DATABASE ':memory:' AS information_schema;
         CREATE TABLE information_schema.TABLES(TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE, ENGINE);
         INSERT INTO information_schema.TABLES VALUES ('fixture','invitation_codes','BASE TABLE','InnoDB');

@@ -40,7 +40,7 @@ final class Db
     public static function availableCode(\PDO $pdo, string $description): string
     {
         $table = '`' . self::prefix() . 'invitation_codes`';
-        $stmt = $pdo->prepare("SELECT code FROM {$table} WHERE description = ? AND used_by = 0 LIMIT 1");
+        $stmt = $pdo->prepare("SELECT code FROM {$table} WHERE description = ? AND description <> '' AND used_by = 0 ORDER BY id ASC LIMIT 1");
         $stmt->execute([$description]);
         return (string) $stmt->fetchColumn();
     }

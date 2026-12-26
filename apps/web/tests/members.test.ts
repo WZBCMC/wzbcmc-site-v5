@@ -24,6 +24,7 @@ describe('社员截图的授权开关', () => {
   it('18 号 8 人合影已经发布', () => {
     const group = publishedShots.find((shot) => shot.id === 'group-2025-05-19');
     expect(group?.alt).toContain('八位社员');
+    for (const text of [group?.alt, group?.note]) { expect(text).toContain('博闻楼前的台阶上'); expect(text).not.toContain('红砖楼'); }
   });
   it('没有空画框：只渲染已发布的作品，一张都没有时整段不出现', () => {
     const component = readFileSync(resolve(process.cwd(), 'src/components/MemberShots.astro'), 'utf8');

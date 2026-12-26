@@ -40,12 +40,52 @@ try {
     check(Identity::name(' A B ') === 'AB' && Identity::name([]) === '', 'normalization');
     check(Identity::name(str_repeat('a', 31)) === '' && Identity::name("a\nb") === '', 'no truncation');
     check(Identity::sid('00000000000') === '00000000000' && Identity::sid('0000-0000000') === '', 'sid');
-    define('SKIN_ENV_PATH', CACHE_DIR . '/legacy.fixture');
-    file_put_contents(SKIN_ENV_PATH, "DB_HOST=localhost\nDB_PORT=3306\nDB_USERNAME=test\nDB_PASSWORD=fixture\nDB_DATABASE=test");
-    putenv('WZBC_DB_ENV=' . CACHE_DIR . '/missing');
-    rejects(fn() => Env::database(), 'explicit failure never falls back');
     putenv('WZBC_DB_ENV');
-    check(Env::database()['DB_HOST'] === 'localhost', 'legacy fallback');
+    rejects(fn() => Env::database(), 'missing DB path');
+    putenv('WZBC_DB_ENV=' . CACHE_DIR . '/missing');
+    rejects(fn() => Env::database(), 'unreadable DB path');
+    $config = CACHE_DIR . '/database.fixture';
+    putenv('WZBC_DB_ENV=' . $config);
+    file_put_contents($config, "DB_HOST=localhost\nDB_PORT=3306\nDB_USERNAME=test\nDB_PASSWORD=fixture\n");
+    rejects(fn() => Env::database(), 'incomplete DB configuration');
+    file_put_contents($config, "DB_DATABASE=test\n", FILE_APPEND);
+    check(Env::database()['DB_DATABASE'] === 'test' && WzbcApi\Db::prefix() === '', 'explicit unprefixed database');
+
+    define('SKIN_SITE_URL', 'https://skin.example.test');
+    $skin = new PDO('sqlite::memory:');
+    $skin->exec("CREATE TABLE users(id INTEGER PRIMARY KEY, permission INTEGER, last_sign_at TEXT, updated_at TEXT);
+        CREATE TABLE players(id INTEGER PRIMARY KEY, uid INTEGER, name TEXT, created_at TEXT, updated_at TEXT);
+        CREATE TABLE textures(id INTEGER PRIMARY KEY, uid INTEGER, type TEXT);
+        CREATE TABLE invitation_codes(id INTEGER PRIMARY KEY, code TEXT, generated_at TEXT,
+            used_by INTEGER, used_at TEXT, description TEXT);
+        INSERT INTO users VALUES (1,0,NULL,'2026-01-01'), (2,1,'2026-01-07','2026-01-11'), (3,-1,NULL,'2026-01-12');
+        INSERT INTO players VALUES
+            (1,1,'old','2026-01-01','2026-01-01'),
+            (2,1,'two','2026-01-01','2026-01-02'),
+            (3,1,'three','2026-01-01','2026-01-03'),
+            (4,1,'four','2026-01-01','2026-01-04'),
+            (5,1,'five','2026-01-01','2026-01-05'),
+            (6,1,'six','2026-01-01','2026-01-06'),
+            (7,2,'migrated','2026-01-01',NULL),
+            (8,2,'tie','2026-01-01','2026-01-08'),
+            (9,1,'new','2026-01-01','2026-01-08'),
+            (10,3,'banned','2026-01-01','2026-01-12'),
+            (11,1,'','2026-01-01','2026-01-12');
+        INSERT INTO textures VALUES (1,1,'skin'),(2,2,'cape'),(3,1,'skin');
+        INSERT INTO invitation_codes(id,code,generated_at,used_by,description) VALUES
+            (1,'external','2026-01-01',0,NULL),(2,'empty','2026-01-01',0,''),
+            (3,'spent','2026-01-01',1,'used'),(5,'second','2026-01-01',0,'match'),
+            (4,'first','2026-01-01',0,'match');
+        PRAGMA query_only = ON");
+    $stats = SkinStats::collect($skin, '');
+    check($stats['users'] === 2 && $stats['players'] === 11, 'eligible users and all players');
+    check($stats['skins'] === 2 && $stats['capes'] === 1, 'SkinNexus texture types');
+    check(array_column($stats['recent_players'], 'name') ===
+        ['new', 'tie', 'migrated', 'six', 'five', 'four', 'three', 'two'], 'eligible recent players and stable ties');
+    foreach (['', 'used', 'missing'] as $description) {
+        check(WzbcApi\Db::availableCode($skin, $description) === '', 'unavailable codes are indistinguishable');
+    }
+    check(WzbcApi\Db::availableCode($skin, 'match') === 'first', 'first eligible roster code by id');
 
     for ($i = 0; $i < 5; ++$i) {
         check(RateLimit::admit('source', 'subject')['ok'], 'admit');

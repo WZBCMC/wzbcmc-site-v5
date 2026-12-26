@@ -8,7 +8,7 @@ declare(strict_types=1);
  * 与前端约定见 apps/web/src/scripts/server-status.ts、scripts/invite.ts、
  * components/SkinStats.astro。
  *
- * 优先使用官网独立只读配置，见 README.md。
+ * 直读 SkinNexus 必须使用官网独立只读配置，见 README.md。
  * 运维开关（可选，放站点根目录外）：APP_ROOT/config.php 返回数组
  *   ['servers_api_enabled' => bool, 'invite_claim_enabled' => bool]
  * ============================================================================
@@ -16,13 +16,11 @@ declare(strict_types=1);
 
 // ---------- 运行期路径：可用环境变量覆盖，方便本地联调 ----------
 $appRoot  = getenv('WZBC_API_ROOT');
-$skinEnv  = getenv('WZBC_SKIN_ENV');
 $skinBase = getenv('WZBC_SKIN_URL');
 
 define('APP_ROOT', is_string($appRoot) && $appRoot !== '' ? rtrim($appRoot, '/') : '/www/deploy/wzbcmc-api');
 define('LOG_DIR', APP_ROOT . '/logs');
 define('CACHE_DIR', APP_ROOT . '/cache');
-define('SKIN_ENV_PATH', is_string($skinEnv) && $skinEnv !== '' ? $skinEnv : '/www/wwwroot/skin.wzbcmc.cn/.env');
 define('SKIN_SITE_URL', is_string($skinBase) && $skinBase !== '' ? rtrim($skinBase, '/') : 'https://skin.wzbcmc.cn');
 
 // ---------- 可调参数 ----------

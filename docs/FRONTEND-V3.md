@@ -52,7 +52,7 @@
 
 实景照片在任何天色下都不加滤镜。模型和 404 那座白膜是渲染图，夜里换成月光色，数值在 `styles/base.css` 的 `--moonlit` 和 `--dimmed`。画册「05 总平面」夜里换成另外两张图，月色和窗灯已经画在图里，由 `scripts/plan-night.mjs` 从沙盘用的灯光数据生成；地图更新后，跑完 `campus-model.mjs` 再跑它。
 
-演示构建不请求接口，所以不会自己出现雨天。用到天气数据的构建，首页页尾会给出 Open-Meteo 和 CC BY 4.0 的链接，这是数据许可的要求，**不能删**。只关天气、保留服务器状态：构建时设 `PUBLIC_WEATHER_API_ENABLED=false`。
+演示构建不请求接口，所以不会自己出现雨天。页尾按负责人 2026-12-26 的决定只放版权和备案号；Open-Meteo（CC BY 4.0）的署名保留在 `ASSET_RIGHTS.md`、公开的 `api-docs.md` 和天气接口返回的 `attribution` 里，**这几处不能删**。只关天气、保留服务器状态：构建时设 `PUBLIC_WEATHER_API_ENABLED=false`。
 
 没轮到的天色不下载图片。加新颜色时四种天色都要写，**所有文字不论大小，对比度都不低于 4.5:1**，`tests/palette.test.ts` 会逐对检查。
 

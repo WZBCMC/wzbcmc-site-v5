@@ -7,7 +7,7 @@ namespace WzbcApi;
  * 皮肤站概况（只读）。
  *
  * 数据源与皮肤站后台共用同一个库；本类只做 SELECT，且连接层已把会话设为只读。
- * 「最近活跃玩家」按 users.last_sign_at 倒序取前 8 名角色，头像是皮肤站的公开头像端点。
+ * 「最近活跃玩家」优先按角色更新时间倒序取前 8 名角色，头像是皮肤站的公开头像端点。
  */
 final class SkinStats
 {
@@ -63,16 +63,21 @@ final class SkinStats
         return max(0, min($ttl, $entry['expires'] - ($now ?? time())));
     }
 
-    public static function collect(): array
+    public static function collect(?\PDO $pdo = null, string $prefix = ''): array
     {
-        $pdo = Db::skin();
-        $p = Db::prefix();
+        if ($pdo === null) {
+            $pdo = Db::skin();
+            $prefix = Db::prefix();
+        }
+        if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+            throw new \InvalidArgumentException('invalid_db_prefix');
+        }
 
         $stats = [
-            'users'          => (int) $pdo->query("SELECT COUNT(*) FROM `{$p}users` WHERE permission >= 0")->fetchColumn(),
-            'players'        => (int) $pdo->query("SELECT COUNT(*) FROM `{$p}players`")->fetchColumn(),
-            'skins'          => (int) $pdo->query("SELECT COUNT(*) FROM `{$p}textures` WHERE type IN ('steve','alex')")->fetchColumn(),
-            'capes'          => (int) $pdo->query("SELECT COUNT(*) FROM `{$p}textures` WHERE type = 'cape'")->fetchColumn(),
+            'users'          => (int) $pdo->query("SELECT COUNT(*) FROM `{$prefix}users` WHERE permission >= 0")->fetchColumn(),
+            'players'        => (int) $pdo->query("SELECT COUNT(*) FROM `{$prefix}players`")->fetchColumn(),
+            'skins'          => (int) $pdo->query("SELECT COUNT(*) FROM `{$prefix}textures` WHERE type = 'skin'")->fetchColumn(),
+            'capes'          => (int) $pdo->query("SELECT COUNT(*) FROM `{$prefix}textures` WHERE type = 'cape'")->fetchColumn(),
             'recent_players' => [],
             'skin_url'       => SKIN_SITE_URL,
             'queried_at'     => gmdate('c'),
@@ -80,10 +85,10 @@ final class SkinStats
 
         $rows = $pdo->query(
             "SELECT p.name AS name
-               FROM `{$p}players` p
-               INNER JOIN `{$p}users` u ON p.uid = u.uid
+               FROM `{$prefix}players` p
+               INNER JOIN `{$prefix}users` u ON p.uid = u.id
               WHERE u.permission >= 0 AND p.name <> ''
-              ORDER BY u.last_sign_at DESC
+              ORDER BY COALESCE(p.updated_at, u.last_sign_at, u.updated_at, p.created_at) DESC, p.id DESC
               LIMIT 8"
         )->fetchAll();
 

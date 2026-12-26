@@ -1,11 +1,7 @@
 ---
 import { serviceLinks } from '../lib/services';
 import { map2dHref, map3dHref } from '../lib/campus';
-import { weatherApiEnabled } from '../lib/demo';
 import Wordmark from './Wordmark.astro';
-/** weather：这一页会按天气换天色，要给数据来源署名 */
-interface Props { weather?: boolean }
-const { weather = false } = Astro.props;
 ---
 <footer class="site-footer">
 <div class="footer-inner">
@@ -17,6 +13,5 @@ const { weather = false } = Astro.props;
 <div class="footer-legal">
 <span>© 2026 WZBC MC · 温州商学院 Minecraft 社团</span>
 <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer nofollow">浙ICP备2024074800号-1</a>
-{weather && weatherApiEnabled && <span data-weather-credit>首页的天色随温州瓯海的天气变化，也可以用这一页的天色按钮手动切换查看。天气数据来自 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>），本站归类为白天、傍晚、晴夜和雨天。</span>}
 </div>
 </footer>

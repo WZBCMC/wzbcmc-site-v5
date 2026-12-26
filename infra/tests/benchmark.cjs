@@ -39,7 +39,7 @@ echo json_encode([$ms,$writes,memory_get_peak_usage(true)]);
 
 async function compare(ref) {
   const dir = mkdtempSync(join(tmpdir(), 'wzbc-bench-'));
-  const env = {...process.env, WZBC_API_ROOT:dir, WZBC_DB_ENV:join(dir,'missing'), WZBC_SKIN_ENV:join(dir,'missing')};
+  const env = {...process.env, WZBC_API_ROOT:dir, WZBC_DB_ENV:join(dir,'missing')};
   const options = {cwd:dir, env, windowsHide:true};
   const children = new Set();
   function launch(args, opts = options) {

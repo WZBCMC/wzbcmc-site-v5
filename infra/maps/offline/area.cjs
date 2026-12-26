@@ -1,7 +1,7 @@
 const { fs, p, web, ring, files, assert } = require('./base.cjs');
 const ts = require(require.resolve('typescript', { paths: [web] }));
 const libs = { './stamp': { stamped: (v) => v }, './camera': {}, './demo': {} };
-for (let name of ['buildings', 'photos', 'map/link', 'campus']) {
+for (let name of ['buildings', 'massing', 'photos', 'map/link', 'campus']) {
   const src = fs.readFileSync(p.join(web, 'src/lib', name + '.ts'), 'utf8');
   const js = ts.transpileModule(src, {
     compilerOptions: {
@@ -17,7 +17,7 @@ for (let name of ['buildings', 'photos', 'map/link', 'campus']) {
     },
   });
 }
-const { buildings, namedBuildings } = libs['./buildings'],
+const { buildings } = libs['./massing'], { namedBuildings } = libs['./buildings'],
   { photos } = libs['./photos'],
   { walk, walkPath, places, singles } = libs['./campus'];
 assert.equal(namedBuildings.length, 15);

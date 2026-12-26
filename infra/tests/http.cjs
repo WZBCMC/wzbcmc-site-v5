@@ -18,8 +18,7 @@ async function run() {
   const address = '127.0.0.1:' + probe.address().port;
   await new Promise(resolve => probe.close(resolve));
   const root = mkdtempSync(join(tmpdir(), 'wzbc-test-'));
-  const env = { ...process.env, WZBC_API_ROOT: root, WZBC_DB_ENV: join(root, 'missing'),
-    WZBC_SKIN_ENV: join(root, 'missing') };
+  const env = { ...process.env, WZBC_API_ROOT: root, WZBC_DB_ENV: join(root, 'missing') };
   const endpoint = 'http://' + address + '/api/v1/';
   const server = spawn(php, [...flags, '-S', address, resolve(__dirname, '../api/index.php')],
     { env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });

@@ -384,11 +384,12 @@ describe('手动开关只有首屏那一排临时按钮', () => {
     for (const file of ['pages/index.astro', 'components/HomeOpening.astro', 'components/HeroSky.astro', 'components/HomeServers.astro', 'components/SiteHeader.astro', 'components/SiteFooter.astro']) expect(source(file), file).not.toMatch(/type="radio"|data-sky-switch|晴日|雨夜/);
     expect(existsSync(resolve(process.cwd(), 'src/components/SkySwitch.astro'))).toBe(false);
   });
-  it('用到天气数据时，页尾给 Open-Meteo 署名并附许可链接', () => {
-    const footer = source('components/SiteFooter.astro');
-    expect(footer).toContain('weather && weatherApiEnabled');
-    expect(footer).toContain('href="https://open-meteo.com/"'); expect(footer).toContain('href="https://creativecommons.org/licenses/by/4.0/"');
-    expect(source('pages/index.astro')).toContain('<SiteFooter weather />');
+  it('页尾只有版权和备案号；天气数据的署名留在素材清单和接口文档里', () => {
+    const footer = source('components/SiteFooter.astro'), legal = /<div class="footer-legal">([\s\S]*?)<\/div>/.exec(footer)![1]!;
+    expect(legal.replace(/<[^>]+>/g, '').trim().split(/\s*\n\s*/)).toEqual(['© 2026 WZBC MC · 温州商学院 Minecraft 社团', '浙ICP备2024074800号-1']);
+    expect(legal).toContain('href="https://beian.miit.gov.cn/"'); expect(footer).not.toMatch(/open-meteo|creativecommons|weather|天色|天气/i);
+    expect(source('pages/index.astro')).toContain('<SiteFooter />');
+    for (const file of ['../../ASSET_RIGHTS.md', 'public/api-docs.md']) { const text = readFileSync(resolve(process.cwd(), file), 'utf8'); expect(text, file).toContain('Open-Meteo'); expect(text, file).toContain('CC BY 4.0'); }
   });
   it('首页只有一个 H1，读屏念得出社团全名，SEO 脚本也靠它', () => {
     const titles = source('pages/index.astro').match(/<h1\b[^>]*>/g)!; expect(titles).toHaveLength(1);

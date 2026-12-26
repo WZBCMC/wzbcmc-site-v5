@@ -259,7 +259,13 @@ WZBC_API_ROOT=/www/deploy/wzbcmc-api
 
 退出码 0 表示至少一服成功，1 为存储错误，2 为全失联，3 为锁忙，124 为外部超时。
 监测每服 observed_at 和 cron 状态，至少观察两个周期再切 Web。空快照不会触发同步补采。
-配置独立 WZBC_DB_ENV 并验证最小授权后再隔离旧路径，避免改动 Skin 的账户、表或池。
+
+切换前必须在官网 FPM 池显式配置 `WZBC_DB_ENV`，指向站外 SkinNexus MySQL 专用只读配置文件的绝对路径，字段见[后端说明](../infra/api/README.md#独立只读连接)。表无前缀，省略 DB_PREFIX。未设置、不可读或缺键时查库请求返回 503，不回退到旧站配置。验收时检查统计冷请求，避免命中缓存掩盖配置错误。
+
+官网只读账户的 SELECT 列为 `invitation_codes(description,used_by,code)`（按 `ORDER BY id` 取首条，按列授权还须包含 `invitation_codes.id`）、`users(id,permission,last_sign_at,updated_at)`、`players(id,uid,name,created_at,updated_at)` 和 `textures(type)`。无需授权 `invite_applications`、`ygg_tokens` 或 `web_sessions`。
+
+SkinNexus 原生 `invitation_codes` 表没有 `code` 单列唯一索引。可直接通过 SkinNexus 管理后台添码。使用 `import-invite-codes.php` 批量导入前，必须确认已有完整的 `UNIQUE(code)` 并通过预检。
+
 仅替换本站 api-locations.conf 派生副本，核对 fastcgi.conf 将 SCRIPT_FILENAME 指向改写后的
 /api/index.php 并保留原 REQUEST_URI，nginx -t 通过后 reload。验证四个端点、JSON 404、
 429/Retry-After、私有文件不可访问及地图路由。切换时新旧限流文件不共享额度。

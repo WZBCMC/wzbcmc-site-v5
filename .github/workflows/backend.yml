@@ -32,7 +32,6 @@ jobs:
           set -euo pipefail
           export TMPDIR="$RUNNER_TEMP"
           export WZBC_DB_ENV="$RUNNER_TEMP/no-db-config"
-          export WZBC_SKIN_ENV="$RUNNER_TEMP/no-skin-config"
           export WZBC_API_ROOT="$RUNNER_TEMP/no-production-root"
           export WZBC_IMPORT_STATE="$RUNNER_TEMP/no-import-state"
           node infra/tests/contract.cjs
