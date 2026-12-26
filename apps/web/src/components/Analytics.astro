@@ -1,0 +1,15 @@
+---
+/**
+ * Microsoft Clarity（行为分析），用官方 npm 包，只在正式构建里启动，本地开发不跑。
+ *
+ * 邀请码页不能放：那一页要填姓名和 11 位学号，页面上的隐私告知写明「不会泄露给第三方」。
+ * 所以由 Layout 的 analytics 决定放不放，关掉的页面在构建出来的网页里连这段代码都没有，
+ * 不是打开以后再判断网址。要把那一页也纳入，必须先改隐私告知，如实写明用了第三方分析。
+ */
+---
+<script>
+  import Clarity from '@microsoft/clarity';
+  import { onStage } from '../scripts/prerender';
+  // 浏览器在后台提前打开的页面，人没看到就不算访问；看到以后也先让换页和入场的动画走完
+  if (import.meta.env.PROD) void onStage().then(() => { setTimeout(() => { Clarity.init('yldlqn6v2e'); }, 2500); });
+</script>

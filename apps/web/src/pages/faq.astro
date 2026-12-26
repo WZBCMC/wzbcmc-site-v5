@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageHead from '../components/PageHead.astro';
+import { faq } from '../lib/faq';
+import { serviceLinks } from '../lib/services';
+/** 问答都在 lib/faq.ts。用浏览器自带的折叠，没有脚本也能展开；页内搜索也找得到收起来的字。data-faq-* 是给搜索引擎那一步取字用的，不要去掉 */
+---
+<Layout title="常见问题 · WZBC MC" description="温州商学院 Minecraft 社团常见问题：招新、服务器、皮肤站与邀请码、启动器、校园地图和隐私。"><SiteHeader />
+<main id="main"><PageHead crumb="常见问题" title="常见问题。" lead="招新、服务器、皮肤站、启动器、校园地图和隐私的常见问题均在此页。" photo="channel" focus="50% 55%" />
+<div class="wrap page-body">
+<nav class="faq-topics" aria-label="问题分类"><ul>{faq.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ul></nav>
+{faq.map(({ id, title, items }) => <section class="info-section faq-section" id={id} aria-labelledby={`${id}-title`}><h2 id={`${id}-title`}>{title}</h2><div class="faq-list">
+{items.map(({ q, a, links }) => <details class="faq-item" data-faq-item><summary><h3 data-faq-q>{q}</h3></summary><div class="faq-answer"><div data-faq-a>{a.map((part) => <p>{part}</p>)}</div>{links && <p class="faq-links">{links.map(([text, href]) => <a href={href}>{text}</a>)}</p>}</div></details>)}
+</div></section>)}
+<section class="bottom-callout reveal"><div><h2>没找到答案？</h2><p>到 QQ 群 {serviceLinks.qqGroup} 里问，或者写信到 {serviceLinks.email}。</p></div><a class="button" href="/join.html#contact">联系社团</a></section>
+</div>
+</main><SiteFooter /></Layout>

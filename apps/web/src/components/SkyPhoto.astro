@@ -1,0 +1,13 @@
+---
+/**
+ * 同一个位置在四种天色下各用一张真实照片，页面里始终只有当前那一张。
+ * 标签里先写白天的（没有脚本时就看它），紧跟着的一行脚本在图片开始下载之前换成当前天色；
+ * 之后天色变了，由 scripts/ahead.ts 备好新的再淡入。
+ */
+import Photo from './Photo.astro';
+import { skyIds, type Sky } from '../lib/sky';
+import { photos, srcset, type PhotoId } from '../lib/photos';
+type Props = Record<Sky, PhotoId>;
+const sources = Object.fromEntries(skyIds.map((id) => [id, [photos[Astro.props[id]].src, srcset(Astro.props[id])]]));
+---
+<div class="sky-photo" data-sky-photo={JSON.stringify(sources)}><Photo id={Astro.props.day} sizes="100vw" alt="" ahead /><script is:inline>(function(f,k){var i=f.querySelector('img'),p=JSON.parse(f.dataset.skyPhoto)[k];f.dataset.sky=p?k:'day';if(p&&k!=='day'){i.srcset=p[1];i.src=p[0]}})(document.currentScript.parentNode,document.documentElement.dataset.sky)</script></div>

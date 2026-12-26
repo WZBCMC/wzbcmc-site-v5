@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageHead from '../components/PageHead.astro';
+import ServerDirectory from '../components/ServerDirectory.astro';
+import { serviceLinks } from '../lib/services';
+---
+<Layout title="服务器 · WZBC MC"><SiteHeader active="servers" />
+<main id="main">
+<PageHead crumb="服务器" title="两个世界，一起创造。" lead="模组服有两条连接线路，复建服独立运行，都是 Minecraft Java 版。公益服务器，免费加入，客户端里直接填域名就能连。" photo="overlook" focus="50% 46%" />
+<div class="wrap page-body">
+<ServerDirectory prefix="servers" />
+<section class="info-section"><h2>连接前，请先确认</h2><div><ol><li>先进 QQ 群 {serviceLinks.qqGroup}，在群公告和群文件里看这个周目用的游戏版本和整合包。</li><li>在 Java 客户端的「多人游戏 → 添加服务器」中粘贴地址；用<a href="/launcher.html">社团启动器</a>的话，选好服务器再启动就会直接进服，不用填地址。</li><li>模组服的两条线路连接同一服务器，其中一条不可用时换用另一条。</li><li>想换上自己的皮肤，先<a href="/invite.html">领邀请码</a>注册<a href="/skin.html">皮肤站</a>账号。</li></ol><p>服务器介绍和在线人数是定时更新的快照，可能晚几分钟。显示「状态未知」表示页面暂时未获取到状态快照，不等于离线；最准确的方式是在游戏内直接连接一次，或查看群公告。</p></div></section>
+<section class="info-section" id="rules"><h2>账号、版本与规则</h2><div class="rule-list">
+<div><h3>免费加入</h3><p>服务器由社团公益运行，加入社群和进服都不收费。</p></div>
+<div><h3>用什么账号</h3><p>支持 Minecraft Java 正版账号，也支持<a href="/skin.html">皮肤站</a>账号外置登录。离线模式不能进服。</p></div>
+<div><h3>版本和准入</h3><p>游戏版本、整合包、白名单和每期规则随周目变化，以 QQ 群 {serviceLinks.qqGroup} 的群公告和群文件为准，此处不固定版本号。</p></div>
+<div><h3>封禁和违规申诉</h3><p>觉得处理有误，可以在 QQ 群 {serviceLinks.qqGroup} 联系管理员，或写信到 <a href={`mailto:${serviceLinks.email}`}>{serviceLinks.email}</a>，写明游戏 ID、时间和经过，由管理员复核。</p></div>
+</div></section>
+<section class="below-portal"><div><h2>还没有启动器？</h2><p>WZBC-Launcher 由社团维护，有 Windows 和 macOS 两个版本，内置了这里的三个地址。</p></div><a class="text-link" href="/launcher.html">启动器介绍与下载</a></section>
+<section class="bottom-callout reveal"><div><h2>需要整合包或连接帮助？</h2><p>加入 QQ 群 {serviceLinks.qqGroup}，看群公告或者直接问管理员。更多问答在<a class="text-link" href="/faq.html">常见问题</a>。</p></div><a class="button" href="/join.html#contact">联系社团</a></section>
+</div>
+</main><SiteFooter /></Layout>

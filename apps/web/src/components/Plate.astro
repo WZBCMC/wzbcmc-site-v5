@@ -1,0 +1,11 @@
+---
+/** 画册里的一张照片：本身是指向原图的链接，有脚本时在灯箱里放大。 */
+import Photo from './Photo.astro';
+import { photos, type PhotoId } from '../lib/photos';
+interface Props { id: PhotoId; name: string; note?: string; sizes: string; class?: string; eager?: boolean }
+const { id, name, note, sizes, class: className, eager = false } = Astro.props;
+---
+<figure class:list={['plate', className, { reveal: className }]}>
+  <a class="zoom" href={photos[id].src} data-zoom data-name={name} data-note={note}><Photo id={id} sizes={sizes} eager={eager} /></a>
+  <figcaption class="capt"><b>{name}</b>{note}</figcaption>
+</figure>

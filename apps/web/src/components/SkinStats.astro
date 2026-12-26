@@ -1,0 +1,82 @@
+---
+/**
+ * 皮肤站概况，放在皮肤站页：数据来自同站 /api/v1/skin-stats（后端只读查询皮肤站数据库）。
+ * 头像最多八个，位置一开始就留好（pages.css），取到以后下面的内容不会被推走。
+ * 取不到数据时保持占位「—」并说明原因，不编造数字。演示构建没有后端，不去请求，直接写明取不到。
+ */
+import { demoMode } from '../lib/demo';
+const missing = '暂时取不到皮肤站统计；可直接前往皮肤站查看。';
+---
+<section class="skin-stats" data-skin-stats={demoMode ? 'off' : 'live'} aria-labelledby="skin-stats-title">
+<h2 id="skin-stats-title">皮肤站概况</h2>
+<div class="skin-stats-grid">
+<div class="skin-stat"><span>注册用户</span><strong data-skin-stat="users">—</strong></div>
+<div class="skin-stat"><span>角色档案</span><strong data-skin-stat="players">—</strong></div>
+<div class="skin-stat"><span>皮肤作品</span><strong data-skin-stat="skins">—</strong></div>
+</div>
+<div class="skin-stats-recent" data-skin-stats-recent hidden={demoMode}>
+<h3>最近活跃玩家</h3>
+<ul class="skin-avatars" data-skin-avatars></ul>
+<p class="skin-avatars-none" data-skin-avatars-none hidden>暂未获取到最近活跃玩家。</p>
+</div>
+<p class="service-notice" data-skin-stats-note data-missing={missing}>{demoMode ? missing : '数字和头像来自皮肤站公开的角色资料，隔一段时间更新一次；和游戏服务器里有多少人在线无关。'}</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-skin-stats="live"]');
+
+  if (root) {
+    const note = root.querySelector<HTMLElement>('[data-skin-stats-note]');
+    const none = root.querySelector<HTMLElement>('[data-skin-avatars-none]');
+    const list = root.querySelector<HTMLElement>('[data-skin-avatars]');
+
+    const fill = (key: string, value: unknown) => {
+      const el = root.querySelector<HTMLElement>(`[data-skin-stat="${key}"]`);
+      if (el && typeof value === 'number' && Number.isFinite(value) && value >= 0) el.textContent = String(value);
+    };
+
+    void (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10_000);
+      try {
+        const response = await fetch('/api/v1/skin-stats', { signal: controller.signal, credentials: 'omit' });
+        const text = await response.text();
+        if (!response.ok || text.length > 16384 || !response.headers.get('content-type')?.includes('application/json')) {
+          throw new Error('unavailable');
+        }
+        const data = JSON.parse(text) as {
+          stats?: { users?: unknown; players?: unknown; skins?: unknown; recent_players?: unknown };
+        };
+        const stats = data.stats;
+        if (!stats) throw new Error('unavailable');
+        fill('users', stats.users);
+        fill('players', stats.players);
+        fill('skins', stats.skins);
+        const players = Array.isArray(stats.recent_players) ? stats.recent_players : [];
+        if (list) {
+          for (const entry of players.slice(0, 8)) {
+            if (!entry || typeof entry !== 'object') continue;
+            const name = (entry as { name?: unknown }).name;
+            const avatar = (entry as { avatar_url?: unknown }).avatar_url;
+            if (typeof name !== 'string' || typeof avatar !== 'string' || !/^https?:\/\//.test(avatar)) continue;
+            const item = document.createElement('li');
+            const img = document.createElement('img');
+            img.src = avatar;
+            img.alt = `${name} 的皮肤头像`;
+            img.loading = 'lazy';
+            img.width = 56;
+            img.height = 56;
+            const label = document.createElement('span');
+            label.textContent = name;
+            item.append(img, label);
+            list.append(item);
+          }
+        }
+      } catch {
+        if (note) note.textContent = note.dataset.missing ?? '';
+      } finally {
+        if (list && none) list.hidden = !(none.hidden = list.childElementCount > 0);
+        clearTimeout(timer);
+      }
+    })();
+  }
+</script>

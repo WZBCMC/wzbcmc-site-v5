@@ -1,0 +1,148 @@
+/* 全屏地图（2D、3D 共用）。颜色全部来自 lib/sky.ts；旧的俯视图没有傍晚、雨天两套，靠 --map-veil 罩一层薄色；现在的图四种天色都是画好的，用不着 */
+.map-page { overflow: hidden; height: 100dvh; min-height: 0; }
+.map-page .scroll-progress { display: none; }
+.map-page main { position: relative; flex: 1 1 auto; min-height: 0; }
+.map-app { --side: 348px; --edge: 16px; position: absolute; inset: 0; overflow: hidden; background: var(--paper); color: var(--tx); font-size: 15.5px; line-height: 1.6; }
+.map-app button, .map-app a { -webkit-tap-highlight-color: transparent; }
+.map-frame { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline: 0; --map-veil: none; }
+:root[data-sky="dusk"] .map-frame { --map-veil: #ff7a3338; } :root[data-sky="rain"] .map-frame { --map-veil: #4d648547; }
+.map-frame:focus-visible { box-shadow: inset 0 0 0 4px var(--cta); border-radius: 0; }
+.map-frame[data-grab] { cursor: grabbing; }
+.map-canvas, .map-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-lines { pointer-events: none; }
+/* 2D 的桌面：中间亮、四周沉下去，格线和影子由 flat.ts 跟着地图画 */
+[data-view="2d"] .map-frame { background: radial-gradient(58% 66% at 58% 44%, var(--map-glow), #0000), radial-gradient(90% 100% at 56% 42%, var(--paper), var(--table) 78%); }
+:root[data-sky="night"] [data-view="2d"] .map-frame { background: radial-gradient(52% 60% at 58% 44%, color-mix(in srgb, var(--map-glow) 38%, #0000), #0000), radial-gradient(90% 100% at 56% 42%, var(--paper), var(--table) 78%); }
+/* 四周压暗一圈、顶上一层柔光，画面才有远近；夹在画面和名称牌之间，不动，也不挡手势 */
+.map-frame::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--map-rim) 26%, #0000), #0000 132px), radial-gradient(118% 104% at 54% 46%, #0000 58%, color-mix(in srgb, var(--map-cast) 34%, #0000)); }
+.map-rain { position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; } [data-raining] .map-rain { opacity: .62; } [data-view="2d"] [data-raining] .map-rain { opacity: .42; }
+
+/* 浮层：染了天光的液态玻璃。光从左上来：左上一道亮边、上半边一层柔光，穿过去落在底下收成一汪同色的亮；晴夜是暖琥珀色 */
+.map-app .glass { --glass: var(--map-glass); --gi: 0px; --gb: 0px; -webkit-backdrop-filter: blur(var(--frost, 18px)) saturate(1.7); backdrop-filter: blur(var(--frost, 18px)) saturate(1.7); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--map-rim) 55%, #0000), inset 1.5px 1.5px 1px -.5px var(--map-rim), inset -1.5px -1.5px 1px -.5px color-mix(in srgb, var(--map-rim) 60%, #0000), inset 0 -16px 22px -18px var(--map-glow), 0 26px 48px -28px var(--map-cast), 0 8px 18px -12px color-mix(in srgb, var(--map-cast) 70%, #0000); }
+.map-app .glass::before { background: radial-gradient(92% 72px at 34% 0, #ffffff4d, #fff0), radial-gradient(86% 90px at 66% 100%, var(--map-glow), #0000), var(--glass); }
+:root[data-sky="night"] .map-app .glass::before { background: radial-gradient(92% 72px at 34% 0, #ffe2b01f, #fff0), radial-gradient(86% 90px at 66% 100%, var(--map-glow), #0000), var(--glass); }
+
+/* 平面图上的线：粗细不跟着缩放变 */
+.map-lines * { vector-effect: non-scaling-stroke; }
+.hatch-line { fill: none; stroke: var(--paper-tx); stroke-width: 1.2; opacity: .42; }
+.map-northeast { fill: url(#map-hatch); stroke: var(--paper-tx); stroke-width: 1.5; stroke-dasharray: 7 6; stroke-opacity: .5; }
+.map-house { fill: var(--accent); fill-opacity: 0; stroke: var(--accent); stroke-width: 2; stroke-opacity: 0; transition: fill-opacity .25s, stroke-opacity .25s; }
+.map-house[data-on] { fill-opacity: .2; stroke-opacity: 1; }
+.map-area { fill: var(--accent); fill-opacity: .1; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 9 6; stroke-linejoin: round; }
+.map-trail { opacity: 0; transition: opacity .35s; fill: none; stroke-linecap: round; stroke-linejoin: round; } .map-trail[data-on] { opacity: 1; }
+/* 选中的楼：沿着看得见的轮廓描一圈光 */
+.map-ring { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; } .map-ring.is-wide { fill: var(--accent); fill-opacity: .05; fill-rule: evenodd; stroke: var(--accent); stroke-width: 7; stroke-opacity: .62; } :root[data-sky="night"] .map-ring:not(.is-wide) { stroke: #fff1d2; }
+.trail-base { fill: none; stroke: #ffffffd9; stroke-width: 9; } .trail-done { fill: none; stroke: var(--cta); stroke-width: 5; }
+
+/* 名称牌 */
+.map-tags { position: absolute; z-index: 2; inset: 0; pointer-events: none; overflow: hidden; }
+.map-tag { --plate: var(--tag); position: absolute; left: 0; top: 0; padding: 4px 12px 5px; border-radius: 11px; background: linear-gradient(#ffffff70, #fff0 60%), color-mix(in srgb, var(--plate) 90%, #0000); color: var(--tag-tx); font-weight: 700; font-size: 14px; line-height: 1.35; white-space: nowrap; transform-origin: 50% 100%; box-shadow: inset 0 0 0 1px #ffffffa6, inset 0 -9px 12px -10px var(--map-glow), 0 12px 22px -12px var(--map-cast), 0 3px 8px -4px color-mix(in srgb, var(--map-cast) 60%, #0000); opacity: 0; visibility: hidden; transition: opacity .28s, visibility .28s, translate .32s var(--ease), background-color .2s, color .2s; will-change: transform; }
+/* 牌子立在一根细针上，针尖是一点光 */
+.map-tag:not(.is-stop)::before { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 13px; margin-left: -1px; background: linear-gradient(var(--plate), color-mix(in srgb, var(--plate) 40%, #0000)); }
+.map-tag:not(.is-stop)::after { content: ""; position: absolute; left: 50%; top: calc(100% + 10px); width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: var(--plate); box-shadow: 0 0 0 2.5px var(--map-glow), 0 2px 5px var(--map-cast); }
+.map-tag { translate: 0 -8px; } .map-tag[data-shown] { opacity: 1; visibility: visible; pointer-events: auto; translate: 0 -16px; } .map-tag.is-stop[data-shown] { translate: 0 -8px; }
+.map-tag[data-kind="area"] { --plate: var(--dark); color: #fff; background: linear-gradient(#ffffff24, #fff0 60%), var(--plate); box-shadow: inset 0 0 0 1px #ffffff40, 0 12px 22px -12px var(--map-cast); }
+.map-tag:hover, .map-tag[data-on] { --plate: var(--cta); color: var(--cta-tx); background: linear-gradient(#ffffff3d, #fff0 55%), var(--plate); z-index: 2; }
+/* 白牌子常压在白屋顶上：外面加一圈细的深色边，影子也收紧 */
+[data-view="2d"] .map-tag:not([data-on], .is-stop) { box-shadow: inset 0 0 0 1px #ffffffa6, 0 0 0 1px color-mix(in srgb, var(--map-cast) 34%, #0000), 0 10px 18px -8px var(--map-cast), 0 2px 6px -1px color-mix(in srgb, var(--map-cast) 70%, #0000); }
+/* 选中的那块：牌子抬起来一点，针尖一圈一圈漾开 */
+.map-tag[data-on]:not(.is-stop) { box-shadow: inset 0 0 0 1px #ffffff73, 0 0 0 3px var(--map-glow), 0 16px 28px -12px var(--map-cast), 0 4px 24px -4px var(--main-halo); } .map-tag[data-on][data-shown]:not(.is-stop) { translate: 0 -20px; }
+.map-tag[data-on][data-shown]:not(.is-stop)::after { animation: tip 2.6s ease-out infinite; } @keyframes tip { 0% { box-shadow: 0 0 0 0 var(--main-halo), 0 0 0 2px var(--map-rim); } 70%, 100% { box-shadow: 0 0 0 15px #0000, 0 0 0 2px var(--map-rim); } }
+.map-tag.is-stop { display: block; width: 32px; height: 32px; padding: 0; border-radius: 50%; font: 700 15px/32px var(--px); text-align: center; background: #fff; color: #1c0f2e; box-shadow: 0 0 0 2px var(--cta), 0 6px 14px -6px #0d0830b3; } .map-tag.is-stop:is([data-on], [data-past]) { background: var(--cta); color: var(--cta-tx); }
+
+/* 顶上两条 */
+.map-home, .map-top { position: absolute; z-index: 6; top: var(--edge); display: flex; align-items: center; height: 56px; border-radius: 20px; }
+.map-home { left: var(--edge); width: var(--side); padding: 0 8px; justify-content: space-between; }
+.map-home a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 700; transition: background-color .2s; } .map-home b { font: 900 18px/1 var(--head); } .map-home .home-link { font-weight: 500; }
+.map-top { right: var(--edge); padding: 0 6px; gap: 4px; }
+.map-fold { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; transition: background-color .2s; } .map-home .home-link { margin-left: auto; }
+.fold-tip { transform-origin: 11.8px 9px; transition: transform .3s var(--ease); } [data-folded] .fold-tip { transform: scaleX(-1); }
+.map-exit { position: absolute; z-index: 6; right: var(--edge); top: var(--edge); min-height: 44px; padding: 0 16px; border-radius: 16px; font-weight: 700; animation: rise .3s var(--ease) both; }
+.map-top > button, .map-skies button, .map-switch a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 13px; border-radius: 12px; font-weight: 700; white-space: nowrap; transition: background-color .2s, color .2s; }
+.map-switch, .map-skies { display: flex; gap: 2px; } .map-skies { padding-inline: 6px; margin-inline: 2px; border-inline: 1px solid var(--glass-line); } .map-skies button { padding-inline: 10px; font-weight: 500; }
+.map-switch b { font: 600 17px/1 var(--px); }
+.map-app :is(.map-home a, .map-fold, .map-exit, .map-top > button, .map-skies button, .map-switch a):hover { background: var(--chip); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--map-rim) 45%, #0000); }
+/* 按下去的那一格：一小块染色玻璃，上面有高光，底下有一圈同色的光 */
+.map-app :is(.map-switch a[aria-current], .map-top > button[aria-pressed="true"], .map-skies button[aria-pressed="true"], .is-main, .map-pad > [aria-pressed="true"]) { background: linear-gradient(#ffffff3d, #fff0 52%), var(--cta); color: var(--cta-tx); box-shadow: inset 0 0 0 1px #ffffff38, inset 0 1px 0 #ffffff80, 0 8px 18px -9px var(--main-halo), 0 2px 5px -2px color-mix(in srgb, var(--map-cast) 60%, #0000); }
+.map-skies button[data-now] { box-shadow: inset 0 0 0 1.5px var(--glass-line); font-weight: 700; }
+
+/* 左边：找地方、介绍 */
+.map-side { position: absolute; z-index: 5; left: var(--edge); top: calc(var(--edge) + 66px); width: var(--side); max-height: calc(100% - var(--edge) * 2 - 66px); display: flex; flex-direction: column; border-radius: 22px; overflow: clip; --frost: 26px; }
+.side-grip { display: none; }
+.map-search { flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px 0 16px; } .map-search svg { flex: none; color: var(--glass-tx2); }
+.map-search input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; outline: 0; box-shadow: none; } .map-search input::placeholder { color: var(--glass-tx2); opacity: 1; } .map-search input::-webkit-search-cancel-button { display: none; }
+.map-search:focus-within { box-shadow: inset 0 0 0 2.5px var(--accent); border-radius: 20px; }
+.map-search button { width: 44px; height: 44px; border-radius: 12px; font-size: 22px; line-height: 1; color: var(--glass-tx2); } .map-search button:hover { background: var(--chip); }
+.side-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--glass-line); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 38%, #0000) #0000; }
+.map-card { display: none; } .map-card[data-on] { display: block; }
+.map-app[data-finding] .map-card { display: none; }
+.map-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--photo-base); } .map-card:has(img)[data-on] { position: relative; } .map-card[data-on] .card-text { animation: rise .36s var(--ease) both; }
+.card-text { padding: 14px 18px 4px; } .card-text h2 { font-size: 21px; } .card-text .card-name { margin: 0; color: inherit; } .card-name b { font-size: 21px; } .card-text small { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--glass-tx2); font: 500 13px/1.5 var(--sans); letter-spacing: 0; vertical-align: 3px; } .card-text p { margin-top: 4px; color: var(--glass-tx2); }
+.card-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 18px; }
+.card-links > *, .tool-row > * { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--chip); color: var(--glass-tx); font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--map-rim) 45%, #0000), 0 6px 14px -12px var(--map-cast); transition: background-color .2s, color .2s; }
+ .card-links > :hover, .tool-row > :hover, .tool-row > [aria-pressed="true"] { background: var(--cta-hover); color: var(--cta-tx); } .card-links > [disabled] { background: none; color: var(--glass-tx2); box-shadow: inset 0 0 0 1px var(--glass-line); opacity: .7; cursor: default; }
+.map-app[data-view="2d"] .for-3d, .map-app[data-view="3d"] .for-2d { display: none; }
+.map-app[data-picked]:not([data-finding]) .map-list { display: none; }
+.map-list { padding: 6px 10px 14px; } .map-list h2 { padding: 10px 8px 4px; font: 500 14px/1.5 var(--sans); letter-spacing: 0; color: var(--glass-tx2); }
+.map-list a { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 4px 10px; border-radius: 13px; transition: background-color .2s, box-shadow .2s; } .map-list a::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 2.5px; background: linear-gradient(135deg, #ffffffb3, #fff0 60%), var(--accent); opacity: .5; transition: opacity .2s, rotate .35s var(--ease); } /* 一小格方块 */
+.map-list a:is(:hover, :focus-visible) { background: var(--chip); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--map-rim) 50%, #0000), 0 8px 18px -14px var(--map-cast); } .map-list a:is(:hover, :focus-visible)::before { opacity: 1; rotate: 45deg; } .map-list b { font-weight: 700; } .map-list small { font-size: 13px; color: var(--glass-tx2); }
+.list-none { padding: 18px 10px; color: var(--glass-tx2); }
+.side-tools { display: none; }
+
+/* 右下：朝向、缩放 */
+.map-pad { position: absolute; z-index: 4; right: var(--edge); bottom: var(--edge); display: flex; flex-direction: column; gap: 8px; }
+.map-pad > button, .pad-zoom button { display: grid; place-items: center; width: 48px; height: 48px; } .map-pad > button, .pad-zoom { border-radius: 16px; --frost: 12px; } .pad-zoom { display: grid; } .pad-zoom button { font-size: 20px; border-radius: 16px; } .pad-zoom button + button { border-top: 1px solid var(--glass-line); border-radius: 0 0 16px 16px; }
+.map-pad :is(button:hover) { color: var(--accent); } .map-pad > [aria-pressed="true"] { --glass: var(--cta); } .map-pad > [aria-pressed="true"]:hover { color: var(--cta-tx); }
+
+/* 还没好、打不开时：垫一张实景图 */
+.map-cover { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: var(--dark); transition: opacity .5s, visibility .5s; }
+.map-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.map-app[data-state="loading"] .map-cover > img { opacity: .55; }
+/* 2D 的封面就是地图本身：背景透明，露出同一张桌面，校园摆在打开以后的那个位置上，换成真图时不跳 */
+[data-view="2d"] .map-cover { background: radial-gradient(58% 66% at 58% 44%, var(--map-glow), #0000), radial-gradient(90% 100% at 56% 42%, var(--paper), var(--table) 78%); }
+:root[data-sky="night"] [data-view="2d"] .map-cover { background: radial-gradient(52% 60% at 58% 44%, color-mix(in srgb, var(--map-glow) 38%, #0000), #0000), radial-gradient(90% 100% at 56% 42%, var(--paper), var(--table) 78%); }
+/* 四边和 app.ts 里取景让开的一样宽，再往外放一点：图的四周留了一圈影子 */
+.map-cover > .cover-plan { --l: calc(var(--side) + 40px); --r: 40px; --t: 84px; --b: 30px; left: calc(var(--l) - 3.9%); top: calc(var(--t) - 4.2%); width: calc(100% - var(--l) - var(--r) + 7.8%); height: calc(100% - var(--t) - var(--b) + 9.4%); object-fit: contain; }
+.map-app[data-folded] .cover-plan { --l: 40px; } .map-app[data-bare] .cover-plan { --l: 40px; --t: 30px; }
+:root[data-sky="night"] .map-cover > .cover-plan { filter: brightness(.42) saturate(.8); } :root[data-sky="rain"] .map-cover > .cover-plan { filter: brightness(.82) saturate(.7); }
+.map-app[data-state="ready"] .map-cover { opacity: 0; visibility: hidden; pointer-events: none; } /* 淡出的那半秒不挡手 */
+.map-app[data-state="lost"] .map-cover > img { opacity: .35; }
+.map-note { position: relative; box-sizing: border-box; max-width: min(440px, calc(100% - 32px)); padding: 26px 28px; border-radius: 24px; } .map-note > [data-when] { display: none; } .map-note h2 { font-size: 23px; } .map-note p { margin-top: 6px; color: var(--glass-tx2); } .map-note p[data-when] { margin: 0; color: #fff; font-weight: 700; } .map-note .note-loading { width: 11em; text-align: center; white-space: nowrap; }
+.note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 18px; } .note-links .button { min-height: 48px; font-size: 16px; } .note-links .text-link { min-height: 32px; }
+/* 画好以后这块牌子跟着封面淡出，字留着，尺寸才不会突然缩一下 */
+.map-app:is([data-state="loading"], [data-state="ready"]) [data-when="loading"], .map-app[data-state="off"] [data-when="off"], .map-app[data-state="missing"] [data-when="missing"], .map-app[data-state="weak"] [data-when="weak"], .map-app[data-state="lost"] [data-when="lost"] { display: block; }
+.map-app:is([data-state="missing"], [data-state="weak"], [data-state="off"]) :is(.map-pad, .map-tags) { display: none; }
+.map-app[data-state="off"] :is(.map-top, .map-side, .map-fold), .map-app:is([data-state="weak"], [data-state="missing"]) [data-near] { display: none; }
+.map-toast { box-shadow: inset 0 0 0 1px #ffffff2b, inset 0 1px 0 #ffffff59, 0 18px 40px -20px var(--map-cast), 0 4px 26px -8px var(--main-halo); position: absolute; z-index: 8; left: 50%; bottom: 30px; translate: -50% 0; max-width: calc(100% - 32px); padding: 11px 20px; border-radius: 99px; font-weight: 700; text-align: center; }
+.map-plain { max-width: 640px; } .map-plain a { color: var(--accent); font-weight: 700; }
+
+@media (max-width: 1080px) and (min-width: 861px) { .map-app { --side: 304px; } .map-top .map-skies button { padding-inline: 7px; } .map-top > button, .map-switch a { padding-inline: 10px; } }
+/* 再窄就放不下整条标题栏：返回那块缩成自己的宽度，「首页」让给右边的按钮 */
+@media (max-width: 980px) and (min-width: 861px) { .map-home { width: auto; gap: 4px; } .map-home .home-link { display: none; } }
+/* 电脑上收起左侧、沉浸：只动位移和透明度。藏起来的面板由脚本加 inert，点不到，键盘和读屏也碰不到；pointer-events 让退场的那一会儿也不挡住底下地图的拖动和滚轮 */
+@media (min-width: 861px) {
+  .map-home, .map-top, .map-side, .map-pad { transition: transform .32s var(--ease), opacity .24s; }
+  .map-app:is([data-folded], [data-bare]) .map-side { transform: translateX(calc(-100% - var(--edge) - 8px)); opacity: 0; pointer-events: none; }
+  .map-app[data-bare] :is(.map-home, .map-top) { transform: translateY(-24px); opacity: 0; pointer-events: none; } .map-app[data-bare] .map-pad { transform: translateX(24px); opacity: 0; pointer-events: none; }
+}
+@media (pointer: coarse) { .map-app .glass { --frost: 12px; } }
+@media (max-width: 860px) {
+  .map-app { --edge: 10px; } .map-cover > .cover-plan { --l: 14px; --r: 14px; --t: 74px; --b: 114px; }
+  .map-home { width: auto; height: 52px; padding: 0 4px; } .map-home .home-link { display: none; } .map-top { height: 52px; padding: 0 4px; } .map-switch a { padding-inline: 12px; }
+  .only-wide { display: none !important; }
+  /* 底部抽屉：高度固定，靠上下移动露出多少，拖动时只动变换 */
+  .map-side { --pull: 104px; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(100% - 76px); max-height: none; border-radius: 24px 24px 0 0; transform: translateY(calc(100% - var(--pull))); transition: transform .32s var(--ease); touch-action: none; }
+  .map-side[data-still] { transition: none; }
+  .side-grip { display: grid; place-items: center; flex: none; height: 30px; width: 100%; } .side-grip i { width: 44px; height: 5px; border-radius: 9px; background: var(--glass-tx2); opacity: .55; }
+  .map-search { margin: 0 12px 14px; min-height: 52px; border-radius: 16px; background: var(--chip); } .map-search:focus-within { border-radius: 16px; }
+  .side-body { flex: 1; padding-bottom: max(18px, env(safe-area-inset-bottom)); } [data-sheet="full"] .side-body { touch-action: pan-y; } .map-app:not([data-sheet="full"]) .side-body { overflow: hidden; }
+  .map-card[data-on] { display: grid; grid-template-columns: 132px 1fr; } .map-card img { height: 100%; min-height: 118px; aspect-ratio: auto; } .card-text { grid-column: 2; padding: 12px 16px 8px; } .map-card:not(:has(img)) .card-text { grid-column: 1 / -1; } .card-text h2 { font-size: 19px; } .card-text p { font-size: 15px; line-height: 1.55; } .card-links { grid-column: 1 / -1; padding: 12px 14px 14px; } .card-links > * { flex: 1 1 auto; }
+  .map-app[data-picked]:not([data-finding]) .map-list { display: block; border-top: 1px solid var(--glass-line); }
+  .map-list ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .side-tools { display: block; padding: 14px; border-top: 1px solid var(--glass-line); } .side-tools .map-skies { margin: 0 0 12px; padding: 0; border: 0; } .side-tools .map-skies button { flex: 1; padding: 0 4px; background: var(--chip); } .side-tools .map-skies button[aria-pressed="true"] { background: var(--cta); }
+  .tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tool-row > * { border-radius: 14px; }
+  .map-pad { bottom: 116px; transition: opacity .2s, visibility .2s; } .map-pad .pad-zoom { display: none; } .map-app:not([data-sheet="low"]) .map-pad { opacity: 0; visibility: hidden; }
+  .map-toast { bottom: 124px; width: max-content; font-size: 14.5px; }
+}
+@media (max-width: 860px) and (max-height: 520px) { .side-grip { height: 14px; } .map-search { min-height: 44px; margin-bottom: 8px; } .map-pad { bottom: 70px; } .map-toast { bottom: 78px; } .map-card img { min-height: 84px; } }
+@media print { .map-app { position: static; height: auto; } .map-frame, .map-cover, .map-pad, .map-top { display: none; } }

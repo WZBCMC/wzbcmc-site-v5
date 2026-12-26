@@ -1,0 +1,68 @@
+---
+import '../styles/fonts.css';
+import '../styles/base.css';
+import Analytics from '../components/Analytics.astro';
+import MapDialog from '../components/MapDialog.astro';
+import SkinDialog from '../components/SkinDialog.astro';
+import ServerDialog from '../components/ServerDialog.astro';
+import { skyBoot, skyStyle } from '../lib/sky';
+import { stamped } from '../lib/stamp';
+
+interface Props {
+  title: string;
+  description?: string;
+  bodyClass?: string;
+  /** 首页：多预取一张大照片，并决定开场用不用长版式 */
+  home?: boolean;
+  /** 要不要放访问分析。会让人填写个人信息的页面必须写 analytics={false} */
+  analytics?: boolean;
+  /** 要不要三个弹窗和服务器状态。地图页自成一屏，没有页头页脚，写 chrome={false}；其余页面还要引入 styles/site.css */
+  chrome?: boolean;
+}
+
+const { title, description = '温州商学院 Minecraft 社团：校园复建、服务器连接与社群参与指引。', bodyClass, home = false, analytics = true, chrome = true } = Astro.props;
+// 无脚本回退规则的每条选择器都加 `body ` 前缀提升特异性：这条规则随 <noscript>
+// 输出在打包样式表之前，同特异性时后者胜出会让回退失效（014 基线的 noscript
+// 位于样式表之后，故无此问题）。加前缀后与样式表顺序无关。
+// 导航改为放在正文上方，手机上几行排开也不会压住标题；复制按钮这类没有脚本就用不了的控件直接收起，旁边都有可选中的文字。
+const noscriptStyle = 'body .menu-button{display:none}body .navigation{display:flex;position:static;flex-flow:row wrap;align-items:center;padding:0;max-height:none;overflow:visible;background:none;color:inherit;box-shadow:none}body .site-header{height:auto;min-height:60px;flex-wrap:wrap;position:relative;top:0;left:0;right:0;margin:12px var(--m);padding-top:8px;padding-bottom:8px}body:has([data-nav-turn]) .site-header{background:var(--photo-solid)}body .is-extra{display:flex!important}body .needs-js,body .copy-button{display:none!important}@media(max-width:860px){body .nav-group{display:contents}body .navigation .nav-sub{display:flex;flex-basis:100%;padding:0}body .navigation .nav-sub li{border:0}body .navigation .nav-sub a{margin:0;padding:8px 12px}body .navigation .nav-sub small{display:none}}@media(min-width:861px) and (max-width:1180px){body .desk-about{max-width:16em}}';
+/** 鼠标停到去校园页的链接上，浏览器就在后台把它打开好（scripts/prerender.ts 里有说明）。不认识的浏览器会忽略 */
+const campusRules = JSON.stringify({ prerender: [{ where: { href_matches: '/campus.html*' }, eagerness: 'moderate' }] });
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{/* 换页的淡入淡出。放进外部样式表会晚一步，浏览器会以为没开启而中途取消，并在控制台留下报错 */}
+<style is:inline>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#601986">
+{/* 天色：颜色和判断都来自 lib/sky.ts，九个页面同一份。写在最前面、不等外部样式和脚本，换页时第一帧就是对的颜色，晴夜不会闪白 */}
+<style is:inline set:html={skyStyle()} />
+<script is:inline set:html={skyBoot(stamped, home)} />
+{description && <meta name="description" content={description} />}
+<title>{title}</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="preload" href={stamped('/assets/fonts/noto/heading.woff2')} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={stamped('/assets/fonts/pixelify/PixelifySans.woff2')} as="font" type="font/woff2" crossorigin>
+<script is:inline type="speculationrules" set:html={campusRules} />
+<slot name="head" />
+<noscript><style set:html={noscriptStyle} /></noscript>
+</head>
+<body class={bodyClass}>
+<a class="skip" href="#main">跳转到主要内容</a>
+<span class="scroll-progress" aria-hidden="true"></span>
+<slot />
+{chrome && <><MapDialog /><SkinDialog /><ServerDialog /></>}
+<script>
+  import '../scripts/app';
+  import '../scripts/motion';
+  import '../scripts/glass';
+</script>
+{chrome && <script>
+  import '../scripts/server-status';
+</script>}
+{analytics && <Analytics />}
+</body>
+</html>

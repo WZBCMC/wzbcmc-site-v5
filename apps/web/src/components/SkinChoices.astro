@@ -1,0 +1,9 @@
+---
+import { serviceLinks } from '../lib/services';
+import { inviteApiEnabled, inviteApplicationEnabled } from '../lib/demo';
+import Photo from './Photo.astro';
+---
+<div class="service-choices">
+<a class="service-choice" href={serviceLinks.skin} target="_blank" rel="noopener noreferrer"><Photo id="redwhite" sizes="(max-width: 860px) 90vw, 600px" alt="" /><strong>前往皮肤站</strong><span>登录、注册与管理游戏形象。</span><small>将在新标签页打开</small></a>
+<a class="service-choice" href="/invite.html"><Photo id="room" sizes="(max-width: 860px) 90vw, 600px" alt="" /><strong>领取邀请码</strong><span>{inviteApiEnabled ? `名单内凭姓名、11 位学号匹配领取；${inviteApplicationEnabled ? '名单外在线申请，管理员审核。' : '名单外请联系管理员。'}` : '名单内凭姓名、学号领取；名单外申请管理员审核。'}</span><small>{inviteApiEnabled ? '在线领取，含隐私告知' : '领取与审核服务正在接入'}</small></a>
+</div>

@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import '../styles/launcher.css'; // 放在 Layout 之后，才能覆盖公共样式
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageHead from '../components/PageHead.astro';
+import LauncherShot from '../components/LauncherShot.astro';
+import { launcherBuilds, launcherRepo, quarantineCommand } from '../lib/launcher';
+import { serviceLinks } from '../lib/services';
+import { stamped } from '../lib/stamp';
+const { windows, macos } = launcherBuilds;
+---
+<Layout title="启动器 · WZBC MC" description="WZBC-Launcher 是温州商学院 Minecraft 社团维护的免费启动器，提供 Windows 与 macOS 版下载。"><SiteHeader active="launcher" />
+<main id="main">
+<PageHead crumb="启动器" parent={{ name: '服务器', href: '/servers.html' }} title="社团自己的|启动器。" lead="WZBC-Launcher 免费开源。用它安装 Minecraft 和模组，选好要去的社团服务器，启动后直接进服。" photo="avenue" focus="50% 58%"><a class="button" href="#download">下载启动器</a><span class="head-note">Windows {windows.version}<br>macOS {macos.version}</span></PageHead>
+<div class="wrap page-body launcher">
+
+<section id="download" aria-labelledby="download-title">
+<div class="launcher-id"><img src={stamped('/assets/launcher/icon.webp')} width="256" height="256" alt="WZBC-Launcher 图标" decoding="async"><div><h2 id="download-title">下载 WZBC-Launcher</h2><p>两个版本都是解压就能用，已经内置 .NET 10，不用另外安装。运行游戏还需要 Java，启动器会按游戏版本挑选合适的。</p></div></div>
+<div class="get-grid">
+<article class="detail-card get-card" id="windows">
+<span class="tag">Windows 10 / 11 · x64</span>
+<h3>Windows 版</h3>
+<p class="get-version"><strong>{windows.version}</strong><span>最新热修版，{windows.date} 发布</span></p>
+<p>修复了两个登录问题：微软正版会话过期后无法自动续期；从皮肤站导入的角色首次启动失败。</p>
+<ul class="get-facts"><li>绿色便携，程序只有一个文件，路径里有中文也能用</li><li>解压后运行 <code>WZBC-Launcher-win-x64.exe</code></li></ul>
+<a class="button" href={windows.download}>下载 Windows 版</a>
+<p class="get-file"><code>{windows.file}</code><span>约 {windows.size} · <a href={windows.notes} target="_blank" rel="noopener noreferrer">{windows.version} 发布页 <span aria-hidden="true">↗</span></a></span></p>
+</article>
+<article class="detail-card get-card" id="macos">
+<span class="tag">macOS 14.0 (Sonoma) 及以上 · Apple 芯片</span>
+<h3>macOS 版</h3>
+<p class="get-version"><strong>{macos.version}</strong><span>稳定版，{macos.date} 发布</span></p>
+<p>{windows.version} 仅针对 Windows 版，macOS 版不受影响，继续使用 {macos.version}。</p>
+<ul class="get-facts"><li>只支持 M 系列芯片（arm64）的 Mac</li><li>解压得到 <code>WZBC-Launcher.app</code>，拖进「应用程序」文件夹再打开</li></ul>
+<a class="button" href={macos.download}>下载 macOS 版</a>
+<p class="get-file"><code>{macos.file}</code><span>约 {macos.size} · <a href={macos.notes} target="_blank" rel="noopener noreferrer">{macos.version} 发布页 <span aria-hidden="true">↗</span></a></span></p>
+</article>
+</div>
+<p class="service-notice">Windows ARM64、Intel 芯片的 Mac 和 Linux 暂时没有官方包。源码和历史版本都在 <a href={launcherRepo} target="_blank" rel="noopener noreferrer">GitHub 仓库 <span aria-hidden="true">↗</span></a>，请只从那里或本页下载。</p>
+</section>
+
+<section class="launcher-part" id="first-run" aria-labelledby="first-run-title">
+<h2 id="first-run-title">首次打开时的系统提示</h2>
+<p class="part-lead">Windows 版还没有购买商业代码签名，macOS 版用的是临时签名（ad-hoc），也没有经过苹果公证，所以系统会先提醒。请确认文件来自本页链接，再按以下步骤放行。</p>
+<div class="allow-grid">
+<div><h3>Windows：SmartScreen 提示</h3><ol class="allow-steps"><li>把压缩包完整解压出来，不要直接在压缩包里双击运行。</li><li>打开程序。弹出「Windows 已保护你的电脑」时，点「更多信息」。</li><li>核对程序名是 WZBC-Launcher，再点「仍要运行」。</li></ol></div>
+<div><h3>macOS：Gatekeeper 提示</h3><ol class="allow-steps"><li>先双击打开一次，出现「无法打开」的提示后将其关闭。</li><li>打开「系统设置 → 隐私与安全性」，往下找到 WZBC-Launcher，点「仍要打开」。</li><li>如果还是打不开，或者提示「已损坏」，可以在「终端」里执行一次下面的命令，它只解除这一个应用的下载隔离标记。</li></ol>
+<div class="allow-command"><code>{quarantineCommand}</code><button type="button" class="copy-button" data-copy={quarantineCommand} data-status="quarantine-status" data-copy-success="命令已复制，粘贴到「终端」里按回车。" data-copy-error="复制未成功，请手动选中上面的命令。">复制命令</button><span class="copy-status" id="quarantine-status" role="status" aria-live="polite"></span></div></div>
+</div>
+</section>
+
+<section class="launcher-part" aria-labelledby="look-title">
+<h2 id="look-title">打开就能看到社团的服务器</h2>
+<div class="shot-lead">
+<div class="shot-stack"><LauncherShot name="home-light" sizes="(max-width: 860px) 92vw, 760px" alt="启动器首页的浅色样子：左边选择登录方式，右边是社团入口和「启动后前往」的四张卡片" /><LauncherShot name="home-dark" sizes="(max-width: 860px) 92vw, 760px" alt="启动器首页的深色样子，布局和浅色一样" /></div>
+<div class="shot-side"><h3>首页</h3><p>左边登录账号，右边选启动后去哪里。卡片上有服务器的图标、在线人数、延迟和 MOTD，每 30 秒刷新一次。背景轮播的是社团复建的校园。</p>
+<fieldset class="segmented"><legend class="vh">首页截图的配色</legend><label><input type="radio" name="shot" value="light" checked><span>浅色</span></label><label><input type="radio" name="shot" value="dark"><span>深色</span></label></fieldset></div>
+</div>
+<div class="shot-pair">
+<figure><LauncherShot name="download" sizes="(max-width: 860px) 92vw, 560px" alt="模组下载页：可以按来源、标签、版本和加载器筛选，列表里有 Fabric API、钠和 Iris Shaders" /><figcaption><h3>下载资源</h3><p>模组、整合包、资源包和光影都能搜，按来源、游戏版本和加载器筛选。</p></figcaption></figure>
+<figure><LauncherShot name="personalize" sizes="(max-width: 860px) 92vw, 560px" alt="个性化设置页：可以替换首页轮播图片，分别设置浅色和深色的配色" /><figcaption><h3>个性化</h3><p>主题可以跟随系统，浅色和深色各选一套配色；首页轮播能换成自己的图片。</p></figcaption></figure>
+</div>
+<p class="service-notice">界面图截自 Windows 版，截图时还没有登录账号，线路二当时也没有连上。macOS 版是另一套跨平台的桌面界面，登录和进社团服的流程相同。</p>
+</section>
+
+<section class="launcher-part" id="accounts" aria-labelledby="accounts-title">
+<h2 id="accounts-title">用哪种账号，能不能进社团服</h2>
+<ul class="login-list">
+<li><h3>Microsoft 正版</h3><p class="login-verdict" data-ok>可以进社团服</p><p>启动器用自己获批的应用 ID。在微软官方页面输入设备码就能授权，不用在启动器里填微软密码。登录和续期时会核验你是否拥有 Minecraft。</p></li>
+<li><h3>第三方皮肤站</h3><p class="login-verdict" data-ok>可以进社团服</p><p>内置 WZBC Skin、LittleSkin 和 MUA，登录后直接导入角色。这里只验证皮肤站的账号，不核验是否拥有 Minecraft。</p></li>
+<li><h3>离线角色</h3><p class="login-verdict">不能进社团服</p><p>只有一个本地的名字，仅限在自己电脑上单机游玩。启动器不会让离线角色进入社团服务器。</p></li>
+</ul>
+<p class="service-notice">账号类型符合只是第一步，游戏版本、整合包和准入要求以<a href="/servers.html">服务器页</a>和管理员的说明为准。还没有皮肤站账号，可以先<a href="/invite.html">领邀请码</a>。</p>
+</section>
+
+<section class="agreement launcher-more" aria-labelledby="more-title">
+<h2 id="more-title">还有这些功能</h2>
+<ul class="agreement-list">
+<li><strong class="agreement-label">选好就进服</strong><span class="agreement-text">「启动后前往」里有模组服线路一、线路二、校园复建服，也可以只启动游戏。两条线路连的是同一台模组服，统计社团在线人数时只算一次。</span></li>
+<li><strong class="agreement-label">下载加速</strong><span class="agreement-text">游戏、加载器和前置库都能装，资源来自 Modrinth 和 CurseForge。几个下载源的先后可以调，也可以开启 aria2 加速。</span></li>
+<li><strong class="agreement-label">整合包</strong><span class="agreement-text">把整合包文件拖进窗口就能安装，支持 Modrinth、CurseForge、MCBBS 等常见格式。</span></li>
+<li><strong class="agreement-label">Java</strong><span class="agreement-text">按游戏版本自动匹配电脑上的 Java。遇到旧 Java 或校园网的证书报错，可以另做一份修好证书的副本来用，系统里原来的 Java 不会改动，随时能换回去。</span></li>
+<li><strong class="agreement-label">主题和轮播</strong><span class="agreement-text">Windows 版有三套主题：WZBC 社团紫、奶蛙配色、奶蛙黄，每套都有浅色和深色。macOS 版是社团紫，同样分浅色和深色。</span></li>
+<li><strong class="agreement-label">账号数据</strong><span class="agreement-text">账号和缓存放在启动器自己的目录里，不读取其他启动器的账号；Windows 版的账号档案在本机加密保存。遥测默认关闭。详见<a href={`${launcherRepo}/blob/main/PRIVACY.md`} target="_blank" rel="noopener noreferrer">隐私说明 <span aria-hidden="true">↗</span></a>。</span></li>
+<li><strong class="agreement-label">启动脚本</strong><span class="agreement-text">可以导出启动脚本，Windows 版是 .bat，macOS 版是 .command。导出前会按同一套规则检查账号。</span></li>
+</ul>
+</section>
+
+<section class="launcher-part launcher-legal" id="notice" aria-labelledby="notice-title">
+<h2 id="notice-title">声明与致谢</h2>
+<p class="legal-line" lang="en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+<div class="legal-grid">
+<div>
+<h3>声明</h3>
+<p>本启动器不是 Minecraft 官方产品，未经 Mojang 或 Microsoft 批准，也与其无隶属关系。它由温州商学院 Minecraft 社团独立维护，非温州商学院官方背书。</p>
+<p>下载包不包含游戏本体、账号或整合包。</p>
+<h3>许可</h3>
+<p>本项目采用混合许可。Windows 版沿用 PCL 的核心界面，适用《PCL 分发有限许可》，禁止收费分发，也不能把强制赞助设成下载门槛；其余源码适用 Apache-2.0 许可，第三方组件各按自己的许可。<a href={`${launcherRepo}/blob/main/LICENSING.md`} target="_blank" rel="noopener noreferrer">完整的许可范围 <span aria-hidden="true">↗</span></a></p>
+</div>
+<div>
+<h3>上游项目</h3>
+<p>没有这些项目，就没有 WZBC-Launcher。</p>
+<ul class="credit-list">
+<li><a href="https://github.com/Conduit-Club/SHOU-Launcher" target="_blank" rel="noopener noreferrer">Conduit-Club/SHOU-Launcher <span aria-hidden="true">↗</span></a><p>本项目的直接上游，原社团版作者 <a href="https://github.com/Moeary" target="_blank" rel="noopener noreferrer">Moeary <span aria-hidden="true">↗</span></a></p></li>
+<li><a href="https://github.com/PCL-Community/PCL-CE" target="_blank" rel="noopener noreferrer">PCL-Community/PCL-CE <span aria-hidden="true">↗</span></a><p>PCL 社区版，由 PCL Community 维护</p></li>
+<li><a href="https://github.com/Meloong-Git/PCL" target="_blank" rel="noopener noreferrer">Meloong-Git/PCL <span aria-hidden="true">↗</span></a><p>Plain Craft Launcher，作者龙腾猫跃（LTCat）。想支持原作者，可以去<a href="https://ifdian.net/a/LTCat" target="_blank" rel="noopener noreferrer">爱发电 <span aria-hidden="true">↗</span></a></p></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="bottom-callout reveal"><div><h2>装好以后，去选服务器。</h2><p>模组服要用管理员提供的整合包，可以在 QQ 群 {serviceLinks.qqGroup} 里问。</p></div><a class="button" href="/servers.html">查看服务器</a></section>
+</div>
+</main><SiteFooter /></Layout>

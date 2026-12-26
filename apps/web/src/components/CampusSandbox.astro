@@ -1,0 +1,74 @@
+---
+import { namedBuildings, nameLines, placeNames as names } from '../lib/buildings';
+import { defaultPlace, map2dHref, map2dLink, map3dHref, map3dLink, mapLink, overview, pinOn, places, planView, stills, targets, walk } from '../lib/campus';
+import type { Vec3 } from '../lib/camera';
+import { photos } from '../lib/photos';
+import { modelStamp, stamped, stillCovers } from '../lib/stamp';
+import { roofOf } from '../lib/tags';
+import Arrow from './Arrow.astro';
+import MarkTools from './MarkTools.astro';
+import Photo from './Photo.astro';
+/**
+ * 校园沙盘。
+ * 没有脚本也能看：立体图与平面图是两张静态封面，用普通单选框切换；照片标记是指向卡片的锚点。
+ * scripts/sandbox.ts 接管以后换成实时白膜：可以拖着转、飞到某一处、和平面图来回变。
+ */
+const pin = (at: Vec3): string => {
+  const solid = pinOn(overview, at, ...stills['3d'].box), plan = pinOn(planView, at, ...stills['2d'].box);
+  return `--x3:${solid.x};--y3:${solid.y};--x2:${plan.x};--y2:${plan.y}`;
+};
+/** 静态封面按天色挑一张，和实时画面的第一帧一样亮：从首页走进来、模型接上的那一刻，窗灯不会灭一下。网页里不写死地址，不然夜里会先下白天那张；没有脚本时用后面 <noscript> 里的 */
+const covers = JSON.stringify(stillCovers()), coverAlt = `校园立体沙盘：${names.track}、${names.sign}、水渠与高楼，从西边高处望过去`;
+const winds = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+---
+<section class="sandbox" id="sandbox" aria-labelledby="sandbox-title" data-sandbox data-marks-host data-view="3d" data-default={defaultPlace}>
+  <div class="sand-canvas" data-canvas data-version={modelStamp()} aria-hidden="true"></div>
+  <div class="sand-side">
+    <div class="sand-head">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">›</span><span aria-current="page">方块温商</span></nav>
+      <h1 id="sandbox-title">方块温商</h1>
+      <p>温州商学院的校园，用方块复建。</p>
+      <a class="sand-album" href="#album">翻开校园画册</a>
+    </div>
+    <div class="spots" aria-live="polite">
+      {targets.map((place) => <article class="spot" id={`spot-${place.id}`} data-spot={place.id} data-on={place.id === defaultPlace ? '' : undefined} aria-labelledby={`spot-${place.id}-name`}>
+        <div class="spot-photo"><Photo id={place.photo} sizes="(max-width: 860px) 45vw, 380px" /></div>
+        <div class="spot-text"><h2 id={`spot-${place.id}-name`}>{place.name}</h2><p>{place.note}</p></div>
+        <div class="spot-links"><a class="is-solid" href={map3dLink(place)}>去 3D 地图看</a><a href={map2dLink(place)}>去 2D 地图看</a></div>
+      </article>)}
+      {walk.map((stop, index) => <article class="spot is-stop" data-spot={stop.id} aria-labelledby={`${stop.id}-name`}>
+        <div class="spot-photo"><Photo id={stop.photo} sizes="(max-width: 860px) 45vw, 380px" /></div>
+        <div class="spot-text"><h2 id={`${stop.id}-name`}>{stop.name}<small>第 {index + 1} 站，共 {walk.length} 站</small></h2><p>{stop.note}</p></div>
+        <div class="spot-links"><button type="button" data-step="-1" disabled={index === 0}>上一站</button><button type="button" class="is-solid" data-step="1">{index === walk.length - 1 ? '走完了，看全景' : '往前走'}</button><a href={mapLink('3d', { stop: index })}>3D 路线</a><a href={mapLink('2d', { stop: index })}>2D 路线</a></div>
+      </article>)}
+    </div>
+  </div>
+  <div class="sand-tools">
+    <fieldset class="segmented sand-view">
+      <legend class="vh">沙盘视图</legend>
+      <label><input type="radio" name="sandbox-view" value="3d" id="view-3d" checked><span><b>3D</b>立体</span></label>
+      <label><input type="radio" name="sandbox-view" value="2d" id="view-2d"><span><b>2D</b>平面</span></label>
+    </fieldset>
+    <a class="sand-tool for-3d" data-full="3d" href={map3dHref}>全屏 3D 地图 <Arrow /></a>
+    <a class="sand-tool for-2d" data-full="2d" href={map2dHref}>全屏 2D 地图 <Arrow /></a>
+  </div>
+  <div class="sand-frame" data-frame>
+    <div class="still still-3d"><img width="1200" height="861" alt={coverAlt} data-skies={covers} fetchpriority="high" decoding="async"><script is:inline>(function(i){var s=JSON.parse(i.dataset.skies),k=document.documentElement.dataset.sky;if(!s[k])k='day';if(k!=='day')i.dataset.lit='';i.src=s[k]})(document.currentScript.previousElementSibling)</script><noscript><img src={stamped(stills['3d'].file)} width="1200" height="861" alt={coverAlt} decoding="async"></noscript></div>
+    <div class="still still-2d"><img src={stamped(stills['2d'].file)} width="900" height="921" alt="校园平面图，正北朝上" loading="lazy" decoding="async"></div>
+    <div class="marks" data-marks>
+      <ol class="tags" aria-label="楼名">{namedBuildings.map((building) => <li style={pin(roofOf(building))} data-tag={building.no}><span>{nameLines(building).map((line, index) => <Fragment>{index > 0 && <wbr>}{line}</Fragment>)}</span></li>)}</ol>
+      <ol class="pins">{places.map((place) => <li class={`for-${place.id}`} style={pin(place.at)} data-for={place.id} data-on={place.id === defaultPlace ? '' : undefined}><a href={`#spot-${place.id}`} data-pick={place.id}><img src={photos[place.photo].thumb} width="480" height="280" alt="" loading="lazy" decoding="async"><span>{place.name}</span></a></li>)}</ol>
+    </div>
+  </div>
+  <MarkTools />
+  <div class="tape needs-js" data-tape role="slider" tabindex="0" aria-label="转动沙盘" aria-valuemin="0" aria-valuemax="359" aria-valuenow="70" aria-valuetext="朝东看"><div class="tape-strip" aria-hidden="true">{[-1, 0, 1].flatMap((lap) => winds.map((wind, index) => <button type="button" tabindex="-1" style={`--at:${lap * 360 + index * 45}`} data-turn={index * 45} class:list={{ 'is-main': index % 2 === 0 }}>{wind}</button>))}</div></div>
+  <nav class="sand-strip" aria-label="校园里的八处地点" data-strip>
+    <button type="button" class="strip-all needs-js" data-overview>全景</button>
+    {places.map((place) => <a class={`for-${place.id}`} data-for={place.id} data-on={place.id === defaultPlace ? '' : undefined} href={`#spot-${place.id}`} data-pick={place.id}>{place.name}</a>)}
+    <button type="button" class="strip-walk needs-js" id="route" data-walk-start>沿水渠走一趟</button>
+  </nav>
+  <nav class="sand-strip is-walk" aria-label="沿水渠的游览路线" data-walk-strip hidden>
+    {walk.map((stop, index) => <button type="button" data-stop={index}><b>{index + 1}</b>{stop.name}</button>)}
+    <button type="button" class="strip-walk" data-walk-end>离开路线</button>
+  </nav>
+</section>

@@ -1,0 +1,14 @@
+**/node_modules/
+**/dist/
+**/.astro/
+**/coverage/
+**/.env
+**/.env.*
+!**/.env.example
+*.zip
+*.tar.gz
+*.pem
+*.key
+AGENTS.md
+/legacy/
+/photo/

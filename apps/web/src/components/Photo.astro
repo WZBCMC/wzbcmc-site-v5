@@ -1,0 +1,7 @@
+---
+import { photos, srcset, type Photo, type PhotoId } from '../lib/photos';
+interface Props { id: PhotoId; sizes: string; alt?: string; eager?: boolean; /** 离画面还有一屏时就取回并解码好（scripts/ahead.ts） */ ahead?: boolean; class?: string }
+const { id, sizes, alt, eager = false, ahead = false, class: className } = Astro.props;
+const p: Photo = photos[id];
+---
+<img class={className} src={p.src} srcset={srcset(id)} sizes={sizes} width={p.width} height={p.height} alt={alt ?? p.alt} decoding="async" data-ahead={ahead ? '' : undefined} {...(eager ? { fetchpriority: 'high' as const } : { loading: 'lazy' as const })}>

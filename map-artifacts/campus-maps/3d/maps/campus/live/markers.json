@@ -1,0 +1,1 @@
+{"campus":{"label":"校园参观","toggleable":true,"defaultHidden":false,"sorting":0,"markers":{"entrance":{"classes":[],"detail":"","icon":"assets/poi.svg","anchor":{"x":25,"y":45},"minDistance":0,"maxDistance":10000000,"type":"poi","label":"地图出生点 / 参观起点","position":{"x":186,"y":-57,"z":-559},"sorting":0,"listed":true}}}}

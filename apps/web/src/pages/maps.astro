@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageHead from '../components/PageHead.astro';
+import MapChoices from '../components/MapChoices.astro';
+import { northeast } from '../lib/buildings';
+import { mapsEnabled } from '../lib/campus';
+import { linkTo } from '../lib/map/link';
+import { buildingItems } from '../lib/map/places';
+/** 楼名来自 lib/buildings.ts。没有带地图的构建里，楼名索引只列名字，不放打不开的链接 */
+---
+<Layout title="校园地图 · WZBC MC"><SiteHeader active="maps" />
+<main id="main"><PageHead crumb="校园地图" parent={{ name: '方块温商', href: '/campus.html' }} title="从俯瞰到走近。" lead="2D 从正上方看全校，3D 走到楼跟前。两种地图随时能换，停在同一个地方。" photo="aerial" focus="50% 60%" />
+<div class="wrap page-body"><MapChoices />
+<section class="info-section" id="compare"><h2>两种地图，看法不同</h2><div class="rule-list">
+<div><h3>2D：正北朝上，垂直俯瞰</h3><p>从正上方俯瞰，楼影与明暗均绘制于图中，高低一目了然。南区和跨河的{northeast.label}同在一张图上，{buildingItems.length} 处建档建筑均可点选，选中后沿轮廓描边。如需认识路线，可点击「沿水渠走」，逐站查看。</p></div>
+<div><h3>3D：自由转动，凑近看</h3><p>整座校园都是原版方块的材质，可以绕着楼转，也能凑到阳台和窗格前面。光影是实时的，晴日、傍晚、晴夜、雨天四种天色随时切换。</p></div>
+</div></section>
+<section class="info-section" id="buildings"><h2>{buildingItems.length} 处建筑，直接去看</h2><ul class="house-index">{buildingItems.map(({ id, name }) => <li id={name}><b>{name}</b>{mapsEnabled && <span><a href={linkTo('2d', { spot: id })} aria-label={`在 2D 地图里看${name}`}>2D</a><a href={linkTo('3d', { spot: id })} aria-label={`在 3D 地图里看${name}`}>3D</a></span>}</li>)}</ul></section>
+<section class="info-section" id="tips"><h2>怎么操作</h2><div class="rule-list">
+<div><h3>电脑</h3><p>拖动、滚轮缩放。3D 里拖动是转着看，按一下右下角的十字箭头就换成移动。键盘也行：方向键移动，加号减号缩放，数字 0 回到全景。</p></div>
+<div><h3>手机</h3><p>单指拖动，双指缩放。底部的抽屉往上拉，能找楼、换天色、把现在看到的位置分享给别人。</p></div>
+<div><h3>找楼</h3><p>搜索框认汉字，也认拼音首字母，比如输入 bwl 就是博闻楼。</p></div>
+</div></section>
+<p class="service-notice" id="map-release-note">{mapsEnabled ? '地图为社团制作的校园静态模型，按批次更新，不显示在线玩家，也不代表游戏服务器在线。' : '本页未附带地图，数据体积较大，需另行部署。'}也可以<a href="/campus.html">逛逛校园沙盘与画册</a>。</p></div>
+</main><SiteFooter /></Layout>

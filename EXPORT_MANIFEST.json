@@ -1,0 +1,435 @@
+{
+  "name": "WZBC Demo 01 source export",
+  "gitHistoryIncluded": false,
+  "legacyCodeIncluded": false,
+  "apiIncluded": false,
+  "mapAssetsIncluded": false,
+  "publicAssetRightsConfirmed": false,
+  "safety": {
+    "files": 84,
+    "findings": [],
+    "scope": "Allowlisted current files; pattern scan, not a Git-history audit or public-rights approval"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/demo.yml",
+      "bytes": 782,
+      "sha256": "e01f9841df0c7788bf2a0207343fe35657ab9b88c5a76cceadddc5160cf022fc"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 112,
+      "sha256": "a4a4c78d742abe355cb8b00dc8b00f374b70ef56f55f3c8cae93252975a6afa2"
+    },
+    {
+      "path": "apps/web/.gitignore",
+      "bytes": 34,
+      "sha256": "bf558f1960328de5cd13a022c0f37022187cdbb615c199d2a145d44503fa6ecd"
+    },
+    {
+      "path": "apps/web/astro.config.mjs",
+      "bytes": 337,
+      "sha256": "7ef2486f9596b9a13ed2d0d4312ffd1eb78d55fe1b0e0c59468b85709334bcc1"
+    },
+    {
+      "path": "apps/web/package-lock.json",
+      "bytes": 210038,
+      "sha256": "b79051f57305a89165f7bac69f09502eef21d501551f5ff59e7681453ee8e1a1"
+    },
+    {
+      "path": "apps/web/package.json",
+      "bytes": 486,
+      "sha256": "55cd2c2cbb770b70e7f5ab83d40ddef370cbbbf1da3d0a8c500777a221273226"
+    },
+    {
+      "path": "apps/web/public/assets/campus-court.webp",
+      "bytes": 172770,
+      "sha256": "1120d90a5774f99b081d05478f0dafc7dd1c803100dc54b714f89d63c571b1b0"
+    },
+    {
+      "path": "apps/web/public/assets/campus-room.webp",
+      "bytes": 62332,
+      "sha256": "efe61d486babc7a443c33a8583cf57c384a70b5ee99ad0dfb42232d8132e7bdb"
+    },
+    {
+      "path": "apps/web/public/assets/campus-walk.webp",
+      "bytes": 195322,
+      "sha256": "ef679d598a75e058af029e5f2fb7b9d339552ca48179fbeab29d2651cca53c7f"
+    },
+    {
+      "path": "apps/web/public/assets/campus-water.webp",
+      "bytes": 152350,
+      "sha256": "84851f87c5a90d19e21ebd0a502a758f2e43123f9957d03952466ba30826607a"
+    },
+    {
+      "path": "apps/web/public/assets/campus-wide.webp",
+      "bytes": 209258,
+      "sha256": "3d2944b7e2bea9460c885cee91f123be2603bd53e9f6de2486e11ff0a21239b6"
+    },
+    {
+      "path": "apps/web/public/assets/fonts/pixelify/OFL-PixelifySans.txt",
+      "bytes": 4488,
+      "sha256": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7"
+    },
+    {
+      "path": "apps/web/public/assets/fonts/pixelify/PixelifySans.ttf",
+      "bytes": 79160,
+      "sha256": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5"
+    },
+    {
+      "path": "apps/web/public/assets/fonts/pixelify/README.md",
+      "bytes": 493,
+      "sha256": "833ee48cef7c7056f1d3106281f99fcb555e4066de194e88a61e5f7cff48db7c"
+    },
+    {
+      "path": "apps/web/public/assets/logo-symbol.png",
+      "bytes": 384899,
+      "sha256": "68a4bc5cc00f02351ea9adaac7ff21b914126376e97390d29abfa7f66c4ed994"
+    },
+    {
+      "path": "apps/web/public/robots.txt",
+      "bytes": 26,
+      "sha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1"
+    },
+    {
+      "path": "apps/web/README.md",
+      "bytes": 3471,
+      "sha256": "b61e77127d4e11ed16fb96347b299b4b029418fe52276892d49a6fa12bd0bd86"
+    },
+    {
+      "path": "apps/web/scripts/run-tests.cjs",
+      "bytes": 676,
+      "sha256": "2089c29b2dab95e6277fb752608fcd4e5326bfd818b858d959677c7d74155375"
+    },
+    {
+      "path": "apps/web/src/components/CampusCarousel.astro",
+      "bytes": 2716,
+      "sha256": "0b53412d5950c497bee88baecf557e946e96d81a45e5ffe4fa934b9d23b1f3cb"
+    },
+    {
+      "path": "apps/web/src/components/HomeServers.astro",
+      "bytes": 2380,
+      "sha256": "f9dafd85f5a4c99f53e0fd4d0ffc99bf63db14cba9e3fc5e4e6b2ea27d8d20ce"
+    },
+    {
+      "path": "apps/web/src/components/MapChoices.astro",
+      "bytes": 1005,
+      "sha256": "544d205c120182b8448195179c4def72774debd93e5831624743ab8705922cdb"
+    },
+    {
+      "path": "apps/web/src/components/MapDialog.astro",
+      "bytes": 890,
+      "sha256": "9e38d2f5cc984722e95dc05f027d0f16261c90660eefbe03cb6ccc4425fa2cad"
+    },
+    {
+      "path": "apps/web/src/components/PageHead.astro",
+      "bytes": 883,
+      "sha256": "6b0962cb511bad77a7263a8949e54d4e9330b89d461a48df31806845e6cdb323"
+    },
+    {
+      "path": "apps/web/src/components/ServerDialog.astro",
+      "bytes": 762,
+      "sha256": "0a96b96fef32d39129e4e4a21d450298516bbe39973f0dcb697c88c0cb578a32"
+    },
+    {
+      "path": "apps/web/src/components/ServerDirectory.astro",
+      "bytes": 1344,
+      "sha256": "1fef506396e4e86cb692afd30da6777e29769c766ea81208ca417ad7c0d951f1"
+    },
+    {
+      "path": "apps/web/src/components/SiteFooter.astro",
+      "bytes": 557,
+      "sha256": "4c56be1e82f82ecfa09f9fd5a1239d16fc1a621333a494cf43852f87a176fff4"
+    },
+    {
+      "path": "apps/web/src/components/SiteHeader.astro",
+      "bytes": 1200,
+      "sha256": "a06b48e1d4f4dc595ebe0d8318fed1e2b414da0d68f4861e0e2d6b4ba149d40a"
+    },
+    {
+      "path": "apps/web/src/components/SkinChoices.astro",
+      "bytes": 607,
+      "sha256": "7d841098043a03c4e40e7c46bc71cb7a2f954ec44d6737532f62cdb88772eaa7"
+    },
+    {
+      "path": "apps/web/src/components/SkinDialog.astro",
+      "bytes": 652,
+      "sha256": "8afde07018be90747a5795d4393f7f0ee55ae51e9d98c7692df6b6002942b7b2"
+    },
+    {
+      "path": "apps/web/src/layouts/Layout.astro",
+      "bytes": 2403,
+      "sha256": "3f2fc1a22ba7d486a2d9aef61609eca079954722cfbf6a6dcdfbeacef093ab8e"
+    },
+    {
+      "path": "apps/web/src/lib/demo.ts",
+      "bytes": 354,
+      "sha256": "24fca19b2737fe9fb7352e3b535d3ca1a87bc923f9340fa69eb8a1d0aa93db9a"
+    },
+    {
+      "path": "apps/web/src/lib/services.ts",
+      "bytes": 1070,
+      "sha256": "7a5ee6d15aaf642383d9124f847b54dbb57a5ef74a90f740acee41f7f361655d"
+    },
+    {
+      "path": "apps/web/src/pages/404.astro",
+      "bytes": 760,
+      "sha256": "2ed044195db932489691a0a9c463025bf841194cf4f4fad7bd84b88cdb97985a"
+    },
+    {
+      "path": "apps/web/src/pages/campus.astro",
+      "bytes": 2687,
+      "sha256": "e2a224d31842c7fbb8306e59e651334e6ee57adfc5df099e9324465396bb987c"
+    },
+    {
+      "path": "apps/web/src/pages/index.astro",
+      "bytes": 7677,
+      "sha256": "6652e1564ae8693985f9635930c1958a24d3e92631cc52dc50fb45d59295d21c"
+    },
+    {
+      "path": "apps/web/src/pages/invite.astro",
+      "bytes": 2958,
+      "sha256": "a6814d895d77c61ac4f1f23f74aeb3860132a854106f88df593d276b4d1b2324"
+    },
+    {
+      "path": "apps/web/src/pages/join.astro",
+      "bytes": 3138,
+      "sha256": "5b5902a00ef37570d595b3f42a00bf0a0bca26734f8043fe2a63cc5e0e0b6eef"
+    },
+    {
+      "path": "apps/web/src/pages/maps.astro",
+      "bytes": 1346,
+      "sha256": "494e3f5066bdac953be4ec14d2555c694615b43120f91114d4c10147f483f3d5"
+    },
+    {
+      "path": "apps/web/src/pages/servers.astro",
+      "bytes": 1438,
+      "sha256": "fa18bc4646e526b5f159b924d9d3749f3599e5401b6cb134b0ce38db1440adad"
+    },
+    {
+      "path": "apps/web/src/pages/skin.astro",
+      "bytes": 762,
+      "sha256": "88265856801a644f912b3b408315282e1d21b4ba35866e9d127999ab0bbe13b1"
+    },
+    {
+      "path": "apps/web/src/scripts/app.ts",
+      "bytes": 5254,
+      "sha256": "3ed11caa9f809d524eaa95c084c379bfd14a1a5d1414d23d02d824346fa237e8"
+    },
+    {
+      "path": "apps/web/src/scripts/carousel.ts",
+      "bytes": 14226,
+      "sha256": "047abc23b857d8a82b1909c6df0abe862c2f7e2f6fada890486be4dafae8a989"
+    },
+    {
+      "path": "apps/web/src/scripts/dialogs.ts",
+      "bytes": 1500,
+      "sha256": "6c7400a69fc3393ff224b6e4bdc25081036637182309761bc02de40b221d51bd"
+    },
+    {
+      "path": "apps/web/src/scripts/glass.ts",
+      "bytes": 3724,
+      "sha256": "9463791ec085e4d9164dd61025200a7f35ecd773cfa279f1d52167e258eeea95"
+    },
+    {
+      "path": "apps/web/src/scripts/motion.ts",
+      "bytes": 4344,
+      "sha256": "4c1a3274cde596b3615c50ae0f5b1a012fa8746c506c71f8b85b30e8186ae58b"
+    },
+    {
+      "path": "apps/web/src/scripts/scroll-reveal.ts",
+      "bytes": 4527,
+      "sha256": "dd44a4345cce201a97b25aa303abb928883f08f2c1eba205a9505547c6ee4ca4"
+    },
+    {
+      "path": "apps/web/src/scripts/server-status.ts",
+      "bytes": 4669,
+      "sha256": "49a7ce9c474f01b8494babb22fd9de3159d772ccb7459bb1c491f5c18854a3a6"
+    },
+    {
+      "path": "apps/web/src/styles/fusion.css",
+      "bytes": 43300,
+      "sha256": "98c868585630e661d7d52f0a6402d59d5db1b7a55e9d0c55c41b67b22b1036b5"
+    },
+    {
+      "path": "apps/web/src/styles/glass-motion.css",
+      "bytes": 13106,
+      "sha256": "682ebe2f29865d1d0cb7d46e01a14c1adb150c8dd407ea737493e332037661c3"
+    },
+    {
+      "path": "apps/web/src/styles/liquid-glass.css",
+      "bytes": 2067,
+      "sha256": "0967007aab0f48d82cdd9a7d7121ff357280c2a829530b7ca23e6342ad384d47"
+    },
+    {
+      "path": "apps/web/src/styles/scroll-motion.css",
+      "bytes": 977,
+      "sha256": "551ee55be27b928b732026dd709cd52393933605ee67d9727692ee69f72ab1aa"
+    },
+    {
+      "path": "apps/web/src/styles/services.css",
+      "bytes": 7494,
+      "sha256": "eaad32e6f56abd19c1258b4753b6e0b575aa09d84e54d1126208ad56abe6b759"
+    },
+    {
+      "path": "apps/web/src/styles/styles.css",
+      "bytes": 15118,
+      "sha256": "bc961145311818ca5013b93ba96ea52efbf674ab203660ea0da297eee771aea7"
+    },
+    {
+      "path": "apps/web/src/styles/voxel.css",
+      "bytes": 9889,
+      "sha256": "9dcb283843b85d41dd0ecabe3942453e36284b74ff9300b942fac9589e0b796b"
+    },
+    {
+      "path": "apps/web/src/types/assets.d.ts",
+      "bytes": 159,
+      "sha256": "62aaeb1b33f103947eb38c849402cfa7de5cb051d3868aaa763e0b46f8d9706a"
+    },
+    {
+      "path": "apps/web/src/vendor/hyalite/hyalite.d.ts",
+      "bytes": 4310,
+      "sha256": "e30f345cf7bc95b2e5a5713aeb03f08d9b2e53955c168fe0ac7fa7486874f883"
+    },
+    {
+      "path": "apps/web/src/vendor/hyalite/hyalite.js",
+      "bytes": 51559,
+      "sha256": "5bd6e0a223438edba9fe6fd0ea58dca3bbac9a4f3fa6f29696474f3a050f29ec"
+    },
+    {
+      "path": "apps/web/src/vendor/hyalite/LICENSE",
+      "bytes": 1070,
+      "sha256": "e1a1fd241d285c3105af800a9d463db8a87591375bf5294b387d578f032c39bf"
+    },
+    {
+      "path": "apps/web/src/vendor/hyalite/PROVENANCE.md",
+      "bytes": 2259,
+      "sha256": "585a05b12b0ca4742bcd7f3238240e1b864fb6eaf22b71c6184f75179e3a8af8"
+    },
+    {
+      "path": "apps/web/tests/app.test.ts",
+      "bytes": 3439,
+      "sha256": "75f9f5532b1602e1c952e1096939ef30889ce7d2f66256659c1cf868e25b4e74"
+    },
+    {
+      "path": "apps/web/tests/carousel-direction.test.ts",
+      "bytes": 2303,
+      "sha256": "f1454f0aa5ba393392d6ebca6ee81b8b8e9f61c60a259bbb75b202700efc2be2"
+    },
+    {
+      "path": "apps/web/tests/carousel.test.ts",
+      "bytes": 3320,
+      "sha256": "71bc29b610579456a9e785997a87a799152505a983293a1e90378cee8a96c553"
+    },
+    {
+      "path": "apps/web/tests/demo.test.ts",
+      "bytes": 1118,
+      "sha256": "4d9b7c1aa0529b86d4746e4ed4146c53e7b0ec930a3a06b2550fc41b292e5a73"
+    },
+    {
+      "path": "apps/web/tests/dialogs.test.ts",
+      "bytes": 2806,
+      "sha256": "50b029da3cec1bc03802abbc3999b8abed018985fc68a3cdce399f58bad2004e"
+    },
+    {
+      "path": "apps/web/tests/home-servers.test.ts",
+      "bytes": 2076,
+      "sha256": "2ac0f1a5a8f78d84073f999d5f0ab79302793ad0f6d4fbb5d3e0ea957b5231b5"
+    },
+    {
+      "path": "apps/web/tests/motion.test.ts",
+      "bytes": 1042,
+      "sha256": "cdee4c5826df1437ae86bc0c05dfae42c14c61f335857c89bebbd74ca0dfbb2b"
+    },
+    {
+      "path": "apps/web/tests/noscript-fallback.test.ts",
+      "bytes": 1900,
+      "sha256": "e14074e085ba63f4a2bc46abb21077ce9288198ec9f509a680d16b00ed4dfc2f"
+    },
+    {
+      "path": "apps/web/tests/scroll-reveal.test.ts",
+      "bytes": 9394,
+      "sha256": "dd524e756021ced56fbeb6db74fea6e7703ea43e364a604cfaf89d6fb2fd0f39"
+    },
+    {
+      "path": "apps/web/tests/server-status.test.ts",
+      "bytes": 2945,
+      "sha256": "90c7aae1cec051e42636114805028d001e9a817409b5ad60cadd6c1ac1cf1922"
+    },
+    {
+      "path": "apps/web/tests/services.test.ts",
+      "bytes": 1770,
+      "sha256": "b954484e3b2aa6bac2f56ceb4a6ac3032a2dd682dc2fd9b619c267ab58c2ff47"
+    },
+    {
+      "path": "apps/web/tests/setup.ts",
+      "bytes": 1818,
+      "sha256": "dcdd4ab99a75237e79eb2c11344a36eba4ed882fa3bba562ddc17b668fc07ed7"
+    },
+    {
+      "path": "apps/web/vitest.config.ts",
+      "bytes": 197,
+      "sha256": "1771ec085b0f441094dcfe03b7f10175dbdfa72c90a6bcaf8c2ffebbad3785f0"
+    },
+    {
+      "path": "ASSET_RIGHTS.md",
+      "bytes": 1346,
+      "sha256": "9b957424c39796968edb18366122c2d0ff8f54d235512054d31b2dd80ff7aadc"
+    },
+    {
+      "path": "docs/DEPLOY_DEMO.md",
+      "bytes": 7176,
+      "sha256": "b21b811cb5afc357e12a6ee7ee88c241aafd12bab15546344c46b98cf5327c97"
+    },
+    {
+      "path": "docs/GITHUB_DEMO.md",
+      "bytes": 2265,
+      "sha256": "d7f681d2d08a16c0f1b59fdbe3cdac34e11d271f4b2cb979ca25ed524294a6f4"
+    },
+    {
+      "path": "infra/demo/build.cjs",
+      "bytes": 1391,
+      "sha256": "45bd6e5618aa82a47d49f16de3bc76e7707a79d2fe4c9c43bfd2bae8825350ef"
+    },
+    {
+      "path": "infra/demo/common.cjs",
+      "bytes": 3093,
+      "sha256": "8962f433109e16d837c13d37a7294073f960332aab2c55c9ef14c82277a750a3"
+    },
+    {
+      "path": "infra/demo/export.cjs",
+      "bytes": 1455,
+      "sha256": "e51b61612104d04a634ba6302c102d71c25b9a9b77c1bee236826a05aa10df63"
+    },
+    {
+      "path": "infra/demo/github-ci.yml",
+      "bytes": 782,
+      "sha256": "e01f9841df0c7788bf2a0207343fe35657ab9b88c5a76cceadddc5160cf022fc"
+    },
+    {
+      "path": "infra/demo/nginx-locations.conf",
+      "bytes": 2024,
+      "sha256": "6f582f1f41268af08d1572b4ab4084941df8968b928146c8fc4e31c422c0db5a"
+    },
+    {
+      "path": "infra/demo/package.cjs",
+      "bytes": 1624,
+      "sha256": "e7669feb99013315ad74c0fa0d71c14c89bff8f2bc86d9438f27b220c610fff0"
+    },
+    {
+      "path": "infra/demo/preview.cjs",
+      "bytes": 2472,
+      "sha256": "b3606bc289c932d643d0234dab879bd76617a694c11bbfa68fa003d82c24bace"
+    },
+    {
+      "path": "package.json",
+      "bytes": 406,
+      "sha256": "9ae796cfd2931852fb3754aa8dc58b9991e41a304d06ae88f06b9d3baa9299a5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2386,
+      "sha256": "688e208b6613c09a88e94eb4f5528ba8104e79060afe8ab8b6e39e84fb6fc212"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+name: Offline backend checks
+on:
+  push:
+    paths: &backend_paths
+      - 'infra/api/**'
+      - 'infra/tools/**'
+      - 'infra/tests/**'
+      - 'infra/nginx/**'
+      - 'infra/demo/preview.cjs'
+      - 'apps/web/public/openapi.json'
+      - 'apps/web/public/api-docs.md'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    paths: *backend_paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test with runner PHP, local fixtures and loopback only
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TMPDIR="$RUNNER_TEMP"
+          export WZBC_DB_ENV="$RUNNER_TEMP/no-db-config"
+          export WZBC_SKIN_ENV="$RUNNER_TEMP/no-skin-config"
+          export WZBC_API_ROOT="$RUNNER_TEMP/no-production-root"
+          export WZBC_IMPORT_STATE="$RUNNER_TEMP/no-import-state"
+          node infra/tests/contract.cjs
+          node infra/tests/preview.cjs
+          # No dependency install or third-party setup actions. Exercise additional preinstalled CLIs when present.
+          unset TEST_PHP
+          for cli in php php8.1 php8.2; do
+            command -v "$cli" >/dev/null || continue
+            export TEST_PHP="$(command -v "$cli")"
+            "$cli" -v
+            "$cli" -r 'foreach (["pdo_sqlite","mbstring","ctype","zlib","curl","pdo_mysql"] as $ext) if (!extension_loaded($ext)) throw new Exception($ext);'
+            find infra -type f -name '*.php' -print0 | xargs -0 -n1 "$cli" -l
+            "$cli" infra/tests/backend.php
+            "$cli" infra/tests/snapshots.php
+            "$cli" infra/tests/collector.php
+            "$cli" infra/tests/storage.php
+            node infra/tests/http.cjs
+          done
+          test -n "${TEST_PHP:-}"

@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageHead from '../components/PageHead.astro';
+import SkyPhoto from '../components/SkyPhoto.astro';
+import { NAME_MAX, REASON_MAX, sealedPolicy } from '../lib/application';
+import { inviteApiEnabled, inviteApplicationEnabled, inviteReceiptEnabled } from '../lib/demo';
+---
+<Layout title="领取邀请码 · WZBC MC" analytics={false}><meta slot="head" http-equiv="Content-Security-Policy" content={sealedPolicy}><SiteHeader active="skin" />
+<main id="main"><PageHead crumb="领取邀请码" parent={{ name: '皮肤站', href: '/skin.html' }} photo="room" focus="50% 50%" title="先确认资格，再领取。" lead="这里领取的是皮肤站注册邀请码，不是短信验证码；领取不代表已完成皮肤站注册。" />
+<div class="wrap page-body">
+<div class="service-notice" role="note">{inviteApiEnabled ? <><strong>名单内可直接领取。</strong>已在社团名单内的同学，填写本人姓名与 11 位学号，校验通过即发放邀请码，同一资格不重复发放。{inviteApplicationEnabled && '校外或未登记的同学请填写「校外申请」，无需学号，由管理员审核。'}需要帮助请<a href="/join.html#contact">联系管理员</a>。</> : <><strong>{inviteApplicationEnabled ? '名单内领取暂未开放。' : '领取服务正在接入。'}</strong>{inviteApplicationEnabled ? '校外和未登记的朋友可以填写申请表，由管理员审核。' : '当前页面仅展示流程，输入和提交暂未启用，不收集姓名、学号或申请资料。'}需要帮助请<a href="/join.html#contact">联系管理员</a>。</>}</div>
+<div class="server-grid claim-grid">
+<section class="detail-card"><span class="tag">已导入名单</span><h2>姓名、学号匹配领取</h2><p>名单匹配后直接领取；同一资格不重复发码。请仅使用本人信息。</p>
+<form class="invite-form" data-invite-form data-invite-enabled={inviteApiEnabled ? 'true' : 'false'} novalidate>
+<fieldset disabled={!inviteApiEnabled} aria-describedby="roster-help"><legend>{inviteApiEnabled ? '名单内领取' : '名单内领取（待启用）'}</legend><label>姓名<input type="text" name="name" id="invite-name" autocomplete="off" maxlength="30" placeholder="填写本人姓名" /></label><label>学号<input type="text" name="studentId" id="invite-student-id" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="填写本人 11 位学号" /></label><button type="submit" class="button" disabled={!inviteApiEnabled}>{inviteApiEnabled ? '领取邀请码' : '领取服务准备中'}</button></fieldset>
+<p class="invite-result" data-invite-result role="status" aria-live="polite" hidden><span data-invite-message></span><code data-invite-code hidden></code></p>
+</form>
+<p id="roster-help" class="service-notice">同一学号或同一网络，10 分钟内最多查询 5 次。姓名和学号可能被他人知晓，不能可靠证明本人身份。如疑似被冒领，请联系管理员处理；不要在群内公开个人信息或邀请码。</p></section>
+<section class="detail-card" id="apply"><span class="tag">校外 / 未登记</span><h2>申请管理员审核</h2><p>不在名单内、未登记或非本校的同学，请填写此表。无需学号，也无需上传证件。</p>
+<form class="invite-form" data-apply-form data-apply-enabled={inviteApplicationEnabled ? 'true' : 'false'} novalidate>
+<fieldset disabled={!inviteApplicationEnabled} aria-describedby="review-help"><legend>{inviteApplicationEnabled ? '填写申请' : inviteReceiptEnabled ? '填写申请（暂停接收）' : '填写申请（待启用）'}</legend>
+<label>称呼<input type="text" name="displayName" autocomplete="nickname" maxlength={NAME_MAX * 2} required aria-describedby="apply-name-error" placeholder="管理员怎么称呼你" /></label><p class="field-error" id="apply-name-error" data-apply-error="displayName" role="alert" hidden></p>
+<label><span>联系邮箱<small>选填，方便管理员认出你；结果不会发到邮箱</small></span><input type="email" name="email" autocomplete="email" maxlength="254" aria-describedby="apply-email-error" placeholder="name@example.com" /></label><p class="field-error" id="apply-email-error" data-apply-error="email" role="alert" hidden></p>
+<label><span>申请说明<small data-apply-count>0 / {REASON_MAX}</small></span><textarea name="reason" rows="5" required aria-describedby="apply-reason-error" placeholder="请说明你的身份、了解渠道与参与意向，可分段填写。"></textarea></label><p class="field-error" id="apply-reason-error" data-apply-error="reason" role="alert" hidden></p>
+<button type="submit" class="button" disabled={!inviteApplicationEnabled}>{inviteApplicationEnabled ? '提交申请' : inviteReceiptEnabled ? '暂停接收新申请' : '审核服务准备中'}</button></fieldset>
+<p class="invite-result" data-apply-status role="status" aria-live="polite" hidden></p>
+<p id="review-help" class="service-notice">{inviteApplicationEnabled ? '提交成功后会获得一条私密链接，审核进度和邀请码均通过该链接查看，请立即复制并妥善保存。10 分钟内最多提交 3 次，最长等待 7 天。' : inviteReceiptEnabled ? '已经提交过的不受影响，请打开当时保存的私密链接查看进度。' : '开放以后，提交成功会得到一条私密链接，审核进度和邀请码都在那里看。现在填写不会发送。'}</p>
+</form>
+{inviteApplicationEnabled && <div class="aura" data-apply-done tabindex="-1" role="group" aria-labelledby="apply-done-title" hidden><SkyPhoto day="channel" dusk="sunset" night="nightchannel" rain="rainroad" /><div class="glass receipt-card">
+<span class="receipt-tag" data-tone="good">已提交</span><h3 id="apply-done-title">先保存这条私密链接</h3>
+<p><strong>请立即复制并妥善保存。</strong>审核结果和邀请码只能通过此链接查看，关闭页面后无法找回，遗失后需重新申请。</p>
+<div class="secret"><span class="secret-label">私密链接</span><code data-apply-link></code><button type="button" class="button" data-apply-copy>复制私密链接</button><span class="copy-status" data-apply-copied role="status"></span></div>
+<a class="copy-button receipt-open" data-apply-open target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">在新标签页查看进度</a>
+<dl class="receipt-facts"><div><dt>申请编号</dt><dd><code data-apply-ref></code></dd></div><div><dt>审核时间</dt><dd>最长 7 天</dd></div></dl>
+<p class="receipt-small">联系管理员时只报申请编号。拿到链接的人都能看到你的邀请码，不要发到群里。</p>
+</div></div>}
+</section>
+</div>
+<section class="agreement" id="privacy">
+<header class="agreement-head"><span class="tag">须知</span><h2>领取须知与隐私告知</h2></header>
+<p class="agreement-lead"><strong>重要提示：</strong>提交即表示您已阅读并同意以下条款。</p>
+<ul class="agreement-list">
+<li><span class="agreement-label">最终解释权</span><span class="agreement-text">温州商学院 Minecraft 社团对本平台及邀请码系统拥有最终解释权。</span></li>
+<li><span class="agreement-label">账号行为规范</span><span class="agreement-text">若您通过本平台邀请码注册的账号在服务器内从事被社团管理团队一致认定为“不合规”的活动（包括但不限于作弊、恶意破坏、散布不当言论等），社团管理者有权立即对该皮肤站账号、对应的 IP 地址以及游戏 ID 实施永久封禁，并保留向 MUA（Minecraft 高校联盟）上报违规行为的权利。</span></li>
+<li><span class="agreement-label">安全与滥用防范</span><span class="agreement-text">我们致力于维护服务器的安全稳定。严禁任何形式的网络攻击、渗透测试、压力测试或利用系统漏洞谋取不正当利益的行为；一经发现，将依法追责并移交相关部门处理。</span></li>
+<li><span class="agreement-label">隐私保护</span><span class="agreement-text">我们收集您的姓名和学号<strong>仅用于身份核验与邀请码发放</strong>，承诺严格保密，未经您授权不会泄露给第三方，也不会用于其他用途。为发现反复尝试和滥用，领取时会留一份审计记录，只写时间、随机编号、处理结果，以及学号与来源 IP 的当日假名（加密换算后截短，每天更换）；<strong>不写姓名，也不写学号和 IP 的原文</strong>。审计记录按日轮转保存，由站点运维定期清理，约 30 天一个周期。</span></li>
+<li><span class="agreement-label">校外申请资料</span><span class="agreement-text">称呼、邮箱（选填）和申请说明会交给皮肤站，<strong>只用于管理员审核</strong>，管理员看到的邮箱隐去了 @ 前面的部分。等待审核最长 7 天，有结果后再保留 48 小时，到期自动删除这三项。为防止滥用，提交次数只按来源 IP 和邮箱的加密摘要来数。私密链接里的凭证由你的浏览器生成，提交时只发送它的摘要，查询结果时才会发送凭证本身。</span></li>
+<li><span class="agreement-label">风险提示</span><span class="agreement-text">互联网环境存在诸多不确定因素，请妥善保管您的邀请码和个人信息；因个人原因导致的信息泄露或损失，责任自负。</span></li>
+</ul>
+</section>
+<section class="info-section"><h2>三种资格，分别办理</h2><p>邀请码用于皮肤站注册；能否进入服务器由各服规则决定；线下社团活动资格以十月左右校内招新大会的填表登记为准。名单匹配或审核通过不自动获得线下活动资格。</p></section>
+</div>
+</main>
+<script>import '../scripts/ahead'; import '../scripts/invite'; import '../scripts/apply';</script>
+<SiteFooter /></Layout>

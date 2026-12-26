@@ -1,0 +1,15 @@
+---
+import { publishedShots } from '../lib/members';
+import { stamped } from '../lib/stamp';
+/** 社员截图。只渲染已授权、有实图的作品，没有就整段不出现，不摆空画框。登记方式见 lib/members.ts。 */
+---
+{publishedShots.length > 0 && <section class="chapter members" id="members" aria-labelledby="members-title">
+  <div class="members-text reveal"><p class="no" aria-hidden="true">06</p><h3 id="members-title">社员截图</h3><p>同一座校园，每个人站的地方都不一样。这面墙留给社员自己拍的画面。</p><p class="doors"><a class="u" href="/join.html#contact">想展示自己的作品，请联系我们。</a></p></div>
+  <ul class="members-wall">
+    {publishedShots.map((shot) => <li><figure class="plate reveal">
+      <a class="zoom" href={stamped(shot.src)} data-zoom data-name={shot.title} data-note={shot.author ? `社员 ${shot.author}` : shot.note}><img src={stamped(shot.src)} srcset={`${stamped(shot.small)} 960w, ${stamped(shot.src)} ${shot.width}w`} sizes="(max-width: 860px) 100vw, 68vw" width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async"></a>
+      {shot.close && <img class="member-close" src={stamped(shot.close.src)} width={shot.close.width} height={shot.close.height} alt={shot.close.alt} loading="lazy" decoding="async">}
+      <figcaption class="capt"><b>{shot.title}</b>{shot.author ? `社员 ${shot.author}` : shot.note}</figcaption>
+    </figure></li>)}
+  </ul>
+</section>}

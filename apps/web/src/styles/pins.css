@@ -1,0 +1,34 @@
+/* 模型上的照片标记、楼名，和右下角的地标开关（components/MarkTools.astro）。首页开场与沙盘共用 */
+/* 标记层始终铺满画框，标记按封面图的宽高（--w、--h）换算位置：实时模型接上时层的大小不变，页面不会跳 */
+.marks { --w: min(100cqw, 139.344cqh); --h: calc(var(--w) * 610 / 850); position: absolute; inset: 0; pointer-events: none; }
+.marks li { position: absolute; left: calc(50% + var(--w) * (var(--x3) - 50) / 100); top: calc(50% + var(--h) * (var(--y3) - 50) / 100); width: 0; height: 0; }
+.pins li { z-index: 3; } .pins li:hover, .pins li:focus-within { z-index: 3000 !important; }
+.pins a { position: absolute; left: -24px; bottom: 0; width: 48px; height: 62px; pointer-events: auto; }
+.pins a::before { content: ""; position: absolute; left: 23px; bottom: 0; width: 2px; height: 16px; background: var(--pin); } .pins a::after { content: ""; position: absolute; left: 20px; bottom: -3px; width: 8px; height: 6px; border-radius: 50%; background: var(--pin); }
+.pins img { position: absolute; left: 3px; top: 3px; width: 42px; height: 42px; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 10px 18px -6px #1c0f2eb0; transform-origin: 50% 130%; transition: scale .25s var(--ease), box-shadow .25s; }
+:where(:root[data-sky="night"]) .pins img { box-shadow: 0 0 0 3px var(--pin), 0 0 26px #ffae3d80; }
+.pins span { position: absolute; left: 50%; bottom: 68px; translate: -50% 4px; padding: 6px 13px; border-radius: 99px; background: var(--tx); color: var(--bg); font-size: 14.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, translate .25s var(--ease); }
+.pins a:hover img, .pins a:focus-visible img { scale: 1.12; } .pins a:hover span, .pins a:focus-visible span { opacity: 1; translate: -50% 0; }
+.pins a:focus-visible { outline: 0; box-shadow: none; } .pins a:focus-visible img { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--cta); }
+
+/* 右下角收起照片标记：看不见，也点不到、走不到 */
+.pins li { transition: opacity .25s, visibility .25s; } [data-no-pins] .pins li { opacity: 0; visibility: hidden; }
+/* 楼名：平时收起。沙盘里指着一栋楼、选中一处时写出来，选中的一直留着 */
+.tags li { opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; } .tags span { position: absolute; translate: -50% -50%; width: max-content; padding: 2px 9px; border-radius: 9px; background: var(--tag); color: var(--tag-tx); font-size: 13.5px; font-weight: 700; line-height: 1.5; text-align: center; word-break: keep-all; box-shadow: 0 6px 12px -6px #1c0f2e99; }
+.tags li:is([data-on]:not([data-out]), [data-hot]) { opacity: 1; visibility: visible; z-index: 3001 !important; } .tags li:is([data-on], [data-hot]) span { background: var(--cta); color: var(--cta-tx); }
+
+/* 地标开关：字在左，拨杆在右。开着是强调色、圆钮在右；关了是空心的槽、圆钮在左 */
+.mark-tools { border-radius: 99px; background: var(--card); color: var(--tx); box-shadow: 0 0 0 1px var(--rule), 0 16px 30px -22px var(--shade); }
+.mark-tools button { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 4px 11px 4px 19px; border-radius: 99px; font-weight: 700; font-size: 15.5px; line-height: 1.3; white-space: nowrap; }
+.mark-tools i { position: relative; flex: none; width: 50px; height: 30px; border-radius: 99px; background: var(--bg2); box-shadow: inset 0 0 0 2px var(--tx3); transition: background-color .22s, box-shadow .22s; }
+.mark-tools i::after { content: ""; position: absolute; left: 6px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--tx3); transition: translate .26s var(--ease), scale .26s var(--ease), background-color .22s; }
+.mark-tools [aria-checked="true"] i { background: var(--cta); box-shadow: inset 0 0 0 2px var(--cta); } .mark-tools [aria-checked="true"] i::after { translate: 20px 0; scale: 1.24; background: var(--cta-tx); }
+.mark-tools button:hover i { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* 模型静态封面。图的四周多画了一圈，超出画框的部分照样显示 */
+.still { position: absolute; left: 50%; top: 50%; translate: -50% -50%; transition: opacity .3s; } .still img { position: absolute; max-width: none; height: auto; }
+.still-3d img:not([data-lit]) { filter: var(--moonlit, none); } .still-2d img { filter: var(--dimmed, none); } .still-3d img:not([src]) { display: none; }
+.still-3d { width: min(100cqw, 139.344cqh); aspect-ratio: 850 / 610; } .still-3d img { left: -12%; top: -12%; width: 124%; }
+
+@media (max-width: 860px) { .pins a { left: -22px; width: 44px; height: 50px; } .pins a::before { left: 21px; height: 12px; } .pins a::after { left: 18px; } .pins img { left: 6px; top: 6px; width: 32px; height: 32px; box-shadow: 0 0 0 2.5px #fff, 0 8px 14px -6px #1c0f2eb0; } .pins span { bottom: 56px; }
+  .tags span { width: min-content; padding: 1px 5px 2px; border-radius: 8px; font-size: 12.5px; line-height: 1.22; } }

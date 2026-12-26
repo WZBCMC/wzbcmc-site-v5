@@ -1,0 +1,36 @@
+---
+import Wordmark from './Wordmark.astro';
+interface Props { active?: 'home' | 'campus' | 'maps' | 'servers' | 'launcher' | 'join' | 'skin' | 'school' }
+const { active } = Astro.props;
+const current = (id: Props['active']): 'page' | undefined => (active === id ? 'page' : undefined);
+/** 地图页收在「方块温商」下面，在那一页时两处都标出来 */
+const inCampus = active === 'maps' ? 'true' as const : current('campus');
+/** 启动器页收在「服务器」下面，做法一样 */
+const inServers = active === 'launcher' ? 'true' as const : current('servers');
+---
+<header class="site-header glass">
+<a class="brand" href="/" aria-label="WZBC MC 首页"><img src="/assets/logo-mark-160.webp" alt="" width="44" height="44"><Wordmark /></a>
+<button type="button" class="menu-button" aria-controls="navigation" aria-expanded="false">菜单 ＋</button>
+<nav class="navigation" id="navigation" aria-label="主导航">
+<a href="/" aria-current={current('home')}>首页</a>
+<div class="nav-group" data-nav-group>
+<a href="/campus.html" aria-current={inCampus}>方块温商</a>
+<button type="button" class="nav-more needs-js" aria-expanded="false" aria-controls="nav-campus" aria-label="方块温商的更多入口"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
+<ul class="nav-sub" id="nav-campus">
+<li><a href={active === 'campus' ? '/campus.html#sandbox' : '/campus.html'}><b>校园沙盘</b><small>整座校园，转着看</small></a></li>
+<li><a href="/campus.html#album"><b>校园画册</b><small>实景照片，一章一章翻</small></a></li>
+<li><a href="/maps.html" data-dialog-open="map-dialog" aria-haspopup="dialog" aria-controls="map-dialog" aria-current={current('maps')}><b>2D·3D 地图</b><small>打开全屏地图，自由浏览</small></a></li>
+</ul>
+</div>
+<div class="nav-group" data-nav-group>
+<a href="/servers.html" aria-current={inServers}>服务器</a>
+<button type="button" class="nav-more needs-js" aria-expanded="false" aria-controls="nav-servers" aria-label="服务器的更多入口"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
+<ul class="nav-sub" id="nav-servers">
+<li><a href="/servers.html"><b>服务器地址</b><small>模组服和复建服，复制即可连接</small></a></li>
+<li><a href="/launcher.html" aria-current={current('launcher')}><b>启动器介绍与下载</b><small>Windows 和 macOS 都有</small></a></li>
+</ul>
+</div>
+<a href="/skin.html" data-dialog-open="skin-dialog" aria-haspopup="dialog" aria-controls="skin-dialog" aria-current={current('skin')}>皮肤站</a>
+</nav>
+<a class="nav-join" href="/join.html" aria-current={current('join')}>加入社团</a>
+</header>

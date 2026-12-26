@@ -1,0 +1,8 @@
+---
+/** 启动器的界面截图，原图 1304×779。换图时运行 scripts/launcher-shots.mjs */
+import { stamped } from '../lib/stamp';
+interface Props { name: 'home-light' | 'home-dark' | 'download' | 'personalize'; alt: string; sizes: string }
+const { name, alt, sizes } = Astro.props;
+const full = stamped(`/assets/launcher/${name}.webp`);
+---
+<img class="launcher-shot" data-shot={name} src={full} srcset={`${stamped(`/assets/launcher/${name}-720.webp`)} 720w, ${full} 1304w`} sizes={sizes} width="1304" height="779" alt={alt} loading="lazy" decoding="async">

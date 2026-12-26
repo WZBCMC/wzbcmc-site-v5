@@ -1,0 +1,102 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://www.wzbcmc.cn/.well-known/api-catalog",
+      "profile": [
+        {
+          "href": "https://www.rfc-editor.org/info/rfc9727"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.wzbcmc.cn/api/v1/servers",
+      "service-desc": [
+        {
+          "href": "https://www.wzbcmc.cn/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0.3"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.wzbcmc.cn/api-docs.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.wzbcmc.cn/api/v1/weather",
+      "service-desc": [
+        {
+          "href": "https://www.wzbcmc.cn/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0.3"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.wzbcmc.cn/api-docs.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.wzbcmc.cn/api/v1/skin-stats",
+      "service-desc": [
+        {
+          "href": "https://www.wzbcmc.cn/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0.3"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.wzbcmc.cn/api-docs.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.wzbcmc.cn/api/v1/invite-codes/claim",
+      "service-desc": [
+        {
+          "href": "https://www.wzbcmc.cn/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0.3"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.wzbcmc.cn/api-docs.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.wzbcmc.cn/api/v1/invite-applications",
+      "service-desc": [
+        {
+          "href": "https://www.wzbcmc.cn/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0.3"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.wzbcmc.cn/api-docs.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.wzbcmc.cn/api/v1/invite-applications/receipt",
+      "service-desc": [
+        {
+          "href": "https://www.wzbcmc.cn/openapi.json",
+          "type": "application/vnd.oai.openapi+json;version=3.0.3"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.wzbcmc.cn/api-docs.md",
+          "type": "text/markdown"
+        }
+      ]
+    }
+  ]
+}

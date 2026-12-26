@@ -1,0 +1,840 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WZBC MC 官网 API",
+    "version": "1.3.0",
+    "description": "温州商学院 Minecraft 社团官网（https://www.wzbcmc.cn/）的同站 API。\n\n- 3 个公开 GET 端点是只读快照，可以直接读取。领取、申请和结果查询仅供用户本人按页面流程操作，受身份核验、同源与限流限制，请勿代为提交。\n- 示例仅说明格式，不代表当前状态。\n- 响应是直接的 JSON 对象，没有外层包装。\n- 服务器状态、天气与皮肤统计的 HTTP 缓存上限分别为 30、60 和 300 秒，200 响应带对应的 Cache-Control。\n- 领取按 IP、学号和全站限流。应用审计记录事件号、时间、结果及每日变化的 IP 和学号假名。\n- 无有效观测的服务器不会出现在 items 中：省略表示「未知」，不表示「离线」。"
+  },
+  "servers": [
+    {
+      "url": "https://www.wzbcmc.cn",
+      "description": "生产环境"
+    }
+  ],
+  "paths": {
+      "/api/v1/invite-applications": {
+        "post": {
+          "operationId": "submitInviteApplication",
+          "summary": "提交校外邀请码申请",
+          "description": "仅同源 JSON，最多 4096 字节，无查询参数。private, no-store。每 10 分钟 IP 5 次、邮箱或凭证摘要 3 次，全站每小时 100 次。receiptTokenHash 是 64 位小写 hex 凭证文本的 SHA-256 小写 hex。",
+          "parameters": [
+            {
+              "in": "header",
+              "name": "Origin",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            {
+              "in": "header",
+              "name": "Idempotency-Key",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "displayName",
+                    "reason",
+                    "receiptTokenHash"
+                  ],
+                  "properties": {
+                    "displayName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+                    },
+                    "email": {
+                      "type": "string",
+                      "maxLength": 254,
+                      "description": "可省略或为空，非空时须为有效邮箱"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500,
+                      "pattern": "^[^\\u0000-\\u0009\\u000b\\u000c\\u000e-\\u001f\\u007f-\\u009f]+$",
+                      "description": "允许 LF、CRLF、CR，统一为 LF 后去除首尾空白并验证长度。拒绝其余控制字符。",
+                      "example": "申请参与建造\n希望协助校园地图维护"
+                    },
+                    "receiptTokenHash": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "申请已受理或原提交成功回放",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ref"
+                    ],
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{16}$"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "字段或格式错误",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "来源或权限不符",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "未找到",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "仅允许 POST",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "重放或幂等冲突",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "413": {
+              "description": "超过 4096 字节，网关可能返回非 JSON",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "429": {
+              "description": "请求过多",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "headers": {
+                "Retry-After": {
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "未开放或上游不可用（含服务间签名失配）",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/invite-applications/receipt": {
+        "post": {
+          "operationId": "lookupInviteReceipt",
+          "summary": "查询校外申请私链",
+          "description": "仅同源 JSON，最多 4096 字节，无查询参数。private, no-store。每分钟 IP 60 次，凭证 12 次。",
+          "parameters": [
+            {
+              "in": "header",
+              "name": "Origin",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "token"
+                  ],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "私链状态与 Unix 秒截止时间",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "status",
+                          "expiresAt"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "expired",
+                              "used"
+                            ]
+                          },
+                          "expiresAt": {
+                            "type": "integer",
+                            "format": "int64"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "status",
+                          "expiresAt",
+                          "invite_code",
+                          "registerUrl"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "approved"
+                            ]
+                          },
+                          "expiresAt": {
+                            "type": "integer",
+                            "format": "int64"
+                          },
+                          "invite_code": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$"
+                          },
+                          "registerUrl": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "status",
+                          "expiresAt",
+                          "publicReason"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "rejected"
+                            ]
+                          },
+                          "expiresAt": {
+                            "type": "integer",
+                            "format": "int64"
+                          },
+                          "publicReason": {
+                            "type": "string",
+                            "maxLength": 300
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "400": {
+              "description": "字段或格式错误",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "查询上游拒绝访问",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "403": {
+              "description": "来源或权限不符",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "404": {
+              "description": "未找到",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "405": {
+              "description": "仅允许 POST",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "409": {
+              "description": "重放或幂等冲突",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "413": {
+              "description": "超过 4096 字节，网关可能返回非 JSON",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "429": {
+              "description": "请求过多",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "headers": {
+                "Retry-After": {
+                  "required": true,
+                  "schema": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "503": {
+              "description": "未开放或上游不可用",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+    "/api/v1/servers": {
+      "get": {
+        "summary": "Minecraft 服务器在线状态",
+        "description": "读取异步快照，90 秒内 fresh，超过 90 秒至 600 秒 stale，超期或无数据时省略该服务器，不表示离线。MOTD 会递归展开聊天组件、去除颜色码并压成单行文本。",
+        "operationId": "getServers",
+        "responses": {
+          "200": {
+            "description": "最后成功观测（公共缓存至多 30 秒）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "generated_at"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 2,
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "observed_at", "source_route", "status", "freshness", "players_online", "motd", "icon"],
+                        "properties": {
+                          "id": { "type": "string", "enum": ["modded", "build"], "example": "modded", "description": "服务器标识。modded 对应 line-1 或 line-2，build 对应 primary。" },
+                          "observed_at": { "type": "string", "format": "date-time", "description": "UTC ISO 8601；超过 10 分钟前端按「状态未知」处理" },
+                          "source_route": { "type": "string", "enum": ["line-1", "line-2", "primary"], "example": "line-1", "description": "实际连通的路由标识" },
+                          "status": { "type": "string", "enum": ["online"], "description": "探测成功的线路恒为 online" },
+                          "freshness": { "type": "string", "enum": ["fresh", "stale"] },
+                          "players_online": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+                          "motd": { "type": "string", "maxLength": 500 },
+                          "icon": { "type": "string", "nullable": true, "maxLength": 43714, "pattern": "^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$", "description": "服务器原生 PNG，解码后最多 32768 字节，长宽各不超过 256 px。缺失或无效时为 null。" }
+                        }
+                      }
+                    },
+                    "generated_at": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "405": { "$ref": "#/components/responses/MethodNotAllowed" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/v1/weather": {
+      "get": {
+        "operationId": "getWeather",
+        "summary": "温州·瓯海天气与本地时钟兜底",
+        "description": "固定地点，仅读快照，忽略查询参数。雨雪雷暴优先，其次日落前后 30 分钟为 dusk，其余按日出日落判定。超过 20 分钟标记 stale，超过 2 小时或无有效快照时按上海时间 06:00/18:00 兜底。",
+        "responses": {
+          "200": {
+            "description": "公共缓存至多 60 秒，在时段和新鲜度边界裁剪。时钟兜底时温度、天气码和观测时间均为 null，stale 为 true。",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "required": [
+                "state",
+                "is_day",
+                "temperature_c",
+                "weather_code",
+                "location",
+                "observed_at",
+                "stale",
+                "source",
+                "attribution"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "day",
+                    "dusk",
+                    "night",
+                    "rain"
+                  ]
+                },
+                "is_day": {
+                  "type": "boolean",
+                  "description": "当前是否处于日出（含）至日落（不含）之间"
+                },
+                "temperature_c": {
+                  "type": "number",
+                  "nullable": true,
+                  "minimum": -90,
+                  "maximum": 65
+                },
+                "weather_code": {
+                  "type": "integer",
+                  "nullable": true,
+                  "description": "Open-Meteo WMO 天气码"
+                },
+                "location": {
+                  "type": "string",
+                  "enum": [
+                    "温州·瓯海"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "open-meteo",
+                    "clock-fallback"
+                  ]
+                },
+                "attribution": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "license",
+                    "url"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "enum": [
+                        "Open-Meteo"
+                      ]
+                    },
+                    "license": {
+                      "type": "string",
+                      "enum": [
+                        "CC BY 4.0"
+                      ]
+                    },
+                    "url": {
+                      "type": "string",
+                      "enum": [
+                        "https://open-meteo.com/"
+                      ]
+                    }
+                  }
+                }
+              }
+            } } }
+          },
+          "405": { "$ref": "#/components/responses/MethodNotAllowed" }
+        }
+      }
+    },
+    "/api/v1/skin-stats": {
+      "get": {
+        "summary": "皮肤站公开统计",
+        "description": "只读统计（账号 / 角色 / 皮肤 / 披风数量）与最近活跃的 8 个角色，服务端缓存 300 秒。数据来自皮肤站数据库的只读会话。",
+        "operationId": "getSkinStats",
+        "responses": {
+          "200": {
+            "description": "统计快照（按剩余有效期缓存，最多 300 秒）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["stats"],
+                  "properties": {
+                    "stats": {
+                      "type": "object",
+                      "required": ["users", "players", "skins", "capes", "recent_players", "skin_url", "queried_at"],
+                      "properties": {
+                        "users": { "type": "integer", "description": "有效账号数（permission >= 0）" },
+                        "players": { "type": "integer" },
+                        "skins": { "type": "integer", "description": "steve/alex 皮肤数" },
+                        "capes": { "type": "integer" },
+                        "recent_players": {
+                          "type": "array",
+                          "maxItems": 8,
+                          "description": "按最近登录倒序",
+                          "items": {
+                            "type": "object",
+                            "required": ["name", "avatar_url"],
+                            "properties": {
+                              "name": { "type": "string" },
+                              "avatar_url": { "type": "string", "format": "uri" }
+                            }
+                          }
+                        },
+                        "skin_url": { "type": "string", "format": "uri" },
+                        "queried_at": { "type": "string", "format": "date-time" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": { "$ref": "#/components/responses/MethodNotAllowed" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/v1/invite-codes/claim": {
+      "post": {
+        "summary": "按姓名 + 学号领取皮肤站邀请码",
+        "description": "在邀请名单中匹配 description = 姓名 + 学号 的未使用邀请码。未登记、已领走等情况返回同一条文案（防枚举）。也接受 application/x-www-form-urlencoded。\n\n限流：每 IP 和每学号分别每 10 分钟 5 次（429），全站每小时 200 次（503）。",
+        "operationId": "claimInviteCode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ClaimRequest" },
+              "example": { "name": "Demo", "studentId": "00000000000" }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/ClaimRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "领取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["invite_code", "message"],
+                  "properties": {
+                    "invite_code": { "type": "string", "description": "皮肤站注册邀请码" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "请求体无效 / 姓名为空 / 学号不是 11 位数字", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "未找到可用邀请码（未登记与已领走共用此响应）", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "405": { "$ref": "#/components/responses/MethodNotAllowed" },
+          "413": { "description": "请求体超过 4 KiB，网关可能直接拒绝" },
+          "429": { "description": "超过 IP 或学号限流", "headers": { "Retry-After": { "required": true, "schema": { "type": "integer", "minimum": 1 } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "503": { "description": "全站限流时含 Retry-After，服务关闭、存储或数据库异常时不含", "headers": { "Retry-After": { "description": "仅全站限流时返回等待秒数", "required": false, "schema": { "type": "integer", "minimum": 1 } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ClaimRequest": {
+        "type": "object",
+        "required": ["name", "studentId"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "拒绝 C0 与 DEL 控制字符，去除空白后长度必须为 1 至 30 个 Unicode 字符。原始输入可含额外空白。", "x-normalized-maxLength": 30 },
+          "studentId": { "type": "string", "pattern": "^ *[0-9]{11} *$", "description": "11 位学号" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "MethodNotAllowed": {
+        "description": "方法不允许",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Unavailable": {
+        "description": "服务暂时不可用（含运维开关关闭与内部错误，不回显细节）",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+---
+/**
+ * 模型右下角的地标开关：拨一下，照片标记显示或收起。首页开场和「方块温商」的沙盘共用。
+ * 选了什么由 scripts/marks.ts 记住，下次打开、换到另一页都照旧。没有脚本时用不了，整块收起。
+ * 模型显出来之前它是 inert 的：看不见，键盘也走不到。
+ */
+---
+<div class="mark-tools needs-js" data-mark-tools inert>
+  <button type="button" role="switch" aria-checked="true" aria-label="显示地标">地标<i aria-hidden="true"></i></button>
+</div>

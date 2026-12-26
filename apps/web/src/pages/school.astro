@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageHead from '../components/PageHead.astro';
+
+// 所有链接均已逐个实测（2026-09-21）。改动前请重新核验，学校改域名是常事。
+// 未收录：国际传播学院（官网未给链接）、体育健康学院（官网给的是通识教育学院的地址，
+// 落地页标题也是「通识教育学院」，属学校官网自身的复制错误，不照抄）。
+const verified = '2026-09-21';
+
+const systems = [
+  { name: '统一身份认证 / 校园门户', host: 'portal.wzbc.edu.cn', url: 'https://portal.wzbc.edu.cn/', note: 'OA 系统同一入口；校内各系统统一登录' },
+  { name: '统一身份认证（CAS 登录页）', host: 'cas.wzbc.edu.cn', url: 'https://cas.wzbc.edu.cn/cas/', note: '只登录、不进门户时可直接打开' },
+  { name: '教务系统', host: 'eas.wzbc.edu.cn', url: 'https://eas.wzbc.edu.cn/jwglxt/', note: '选课、成绩、教学安排' },
+  { name: '校园邮箱', host: 'regmail.wzbc.edu.cn', url: 'https://regmail.wzbc.edu.cn/', note: '打开后跳转统一身份认证' },
+  { name: 'WebVPN（校外访问）', host: 'webvpn.wzbc.edu.cn:55443', url: 'https://webvpn.wzbc.edu.cn:55443/', note: '不在校园网时，用它访问只对校内开放的系统；非标准端口 55443' },
+];
+
+const colleges = [
+  { name: '金融贸易学院', host: 'jrmy.wzbc.edu.cn', url: 'https://jrmy.wzbc.edu.cn/' },
+  { name: '管理学院', host: 'gl.wzbc.edu.cn', url: 'https://gl.wzbc.edu.cn/' },
+  { name: '未来设计学院', host: 'md.wzbc.edu.cn', url: 'https://md.wzbc.edu.cn/' },
+  { name: '信息工程学院', host: 'xg.wzbc.edu.cn', url: 'https://xg.wzbc.edu.cn/' },
+  { name: '通识教育学院', host: 'jc.wzbc.edu.cn', url: 'https://jc.wzbc.edu.cn/' },
+  { name: '马克思主义学院', host: 'marx.wzbc.edu.cn', url: 'https://marx.wzbc.edu.cn/' },
+  { name: '国际学院', host: 'sis.wzbc.edu.cn', url: 'https://sis.wzbc.edu.cn/' },
+  { name: '城市学院', host: 'city.wzbc.edu.cn', url: 'https://city.wzbc.edu.cn/' },
+];
+
+const departments = [
+  { name: '行政事务部', host: 'dw.wzbc.edu.cn', url: 'https://dw.wzbc.edu.cn/' },
+  { name: '党群工作部', host: 'dq.wzbc.edu.cn', url: 'https://dq.wzbc.edu.cn/' },
+  { name: '人力资源部', host: 'www.wzbc.edu.cn', url: 'https://www.wzbc.edu.cn/Col/Col49/Index.aspx', note: '官网该栏目实际落地在「人才招聘」页' },
+  { name: '国际事务部', host: 'ge.wzbc.edu.cn', url: 'https://ge.wzbc.edu.cn/' },
+  { name: '教务部', host: 'jw.wzbc.edu.cn', url: 'https://jw.wzbc.edu.cn/' },
+  { name: '科研与地方合作部', host: 'kyb.wzbc.edu.cn', url: 'https://kyb.wzbc.edu.cn/' },
+  { name: '学生事务部', host: 'xs.wzbc.edu.cn', url: 'https://xs.wzbc.edu.cn/' },
+  { name: '实验室管理部', host: 'sysglb.wzbc.edu.cn', url: 'https://sysglb.wzbc.edu.cn/' },
+  { name: '财务部', host: 'cw.wzbc.edu.cn', url: 'http://cw.wzbc.edu.cn/', note: '该站只有 http，浏览器会提示不安全' },
+  { name: '安全保卫部', host: 'safest.wzbc.edu.cn', url: 'https://safest.wzbc.edu.cn/' },
+  { name: '后勤服务部', host: 'hq.wzbc.edu.cn', url: 'https://hq.wzbc.edu.cn/' },
+  { name: '信息服务中心', host: 'i.wzbc.edu.cn', url: 'https://i.wzbc.edu.cn/' },
+  { name: '图书馆', host: 'lcode.wzbc.edu.cn', url: 'https://lcode.wzbc.edu.cn/portalSite/portal/library' },
+  { name: '教育督导与评估中心', host: 'dpzx.wzbc.edu.cn', url: 'https://dpzx.wzbc.edu.cn/' },
+];
+---
+<Layout title="校内常用入口 · WZBC MC"><SiteHeader active="school" />
+<main id="main"><PageHead crumb="校内入口" photo="roofsign" focus="50% 40%" title="校内常用入口。" lead="教务系统、统一身份认证、校园邮箱，以及各学院与行政部门官网，都在这一页。" />
+<div class="wrap page-body">
+
+<div class="service-notice" role="note"><strong>以下全部是温州商学院官方系统的外部链接。</strong>本站是学生社团网站，<strong>不提供、也不代表</strong>这些系统与部门，链接只作指路用途；遇到账号、权限或使用问题，请以学校官方渠道为准。</div>
+
+<section class="link-block">
+<h2>常用系统</h2>
+<ul class="link-grid">
+{systems.map((item) => <li class="link-card">
+<a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}&nbsp;<span aria-hidden="true">↗</span></a>
+<span class="link-host">{item.host}</span>
+{item.note && <p>{item.note}</p>}
+</li>)}
+</ul>
+</section>
+
+<section class="link-block">
+<h2>学院导航</h2>
+<ul class="link-grid">
+{colleges.map((item) => <li class="link-card">
+<a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}&nbsp;<span aria-hidden="true">↗</span></a>
+<span class="link-host">{item.host}</span>
+</li>)}
+</ul>
+</section>
+
+<section class="link-block">
+<h2>部门导航</h2>
+<ul class="link-grid">
+{departments.map((item) => <li class="link-card">
+<a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}&nbsp;<span aria-hidden="true">↗</span></a>
+<span class="link-host">{item.host}</span>
+{item.note && <p>{item.note}</p>}
+</li>)}
+</ul>
+</section>
+
+<section class="info-section"><h2>收录说明</h2><p>以上链接逐个实测于 {verified}；只为校园官方站点，不含第三方服务，也不含需要登录后才有地址的页面。国际传播学院与体育健康学院官网暂未提供可用的独立链接，故未收录——若你发现遗漏或地址已变更，欢迎通过<a href="/join.html#contact">社团联系方式</a>告知。</p></section>
+</div>
+</main>
+<SiteFooter /></Layout>

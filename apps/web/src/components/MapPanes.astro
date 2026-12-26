@@ -1,0 +1,28 @@
+---
+import { placeNames as names } from '../lib/buildings';
+import { map2dHref, map3dHref } from '../lib/campus';
+import { stamped } from '../lib/stamp';
+import Arrow from './Arrow.astro';
+/**
+ * 两个地图入口。电脑上左右各占一半，宽度固定；手机和竖屏平板上是上下两张独立的卡，图在上、说明在下，图上什么都不盖。
+ * 指着时只动描边、箭头和说明牌的位置，不改宽度，也不缩放大图：这一段滚动时要一直流畅。
+ * 俯瞰图是真正的 2D 地图拼出来的（scripts/map-shots.mjs），四周留了桌面，横竖两种卡片都装得下整座校园。
+ * 立体图按画面里看得到的部分裁成两种尺寸，超宽屏才用整张。
+ */
+---
+<section class="panes" aria-label="校园地图">
+  <a class="pane pane-2d" href={map2dHref}>
+    <span class="pane-shot"><img src={stamped('/assets/maps/map-2d.webp')} width="1440" height="810" alt={`校园 2D 地图：从正上方俯瞰整座校园，中间是${names.track}，右上是东北新区`} loading="lazy" decoding="async" data-ahead></span>
+    <i class="pane-edge" aria-hidden="true"></i>
+    <div class="pane-cap slab"><h2><b>2D</b>俯瞰校园</h2><p>看布局、道路和地标，适合先认路。</p><span class="pane-go">打开 2D 地图 <Arrow /></span></div>
+  </a>
+  <a class="pane pane-3d" href={map3dHref}>
+    <span class="pane-shot"><picture>
+      <source media="(max-width: 600px)" srcset={stamped('/assets/maps/map-3d-tall.webp')} width="830" height="915">
+      <source media="(max-width: 2200px)" srcset={stamped('/assets/maps/map-3d-half.webp')} width="1280" height="915">
+      <img src={stamped('/assets/maps/map-3d.webp')} width="1920" height="1080" alt={`校园 3D 地图：从高处斜看，中间是${names.track}和${names.sign}，近处是${names.plaza}`} loading="lazy" decoding="async" data-ahead>
+    </picture></span>
+    <i class="pane-edge" aria-hidden="true"></i>
+    <div class="pane-cap slab"><h2><b>3D</b>空间导览</h2><p>转动视角看楼宇高低，适合细致浏览。</p><span class="pane-go">打开 3D 地图 <Arrow /></span></div>
+  </a>
+</section>

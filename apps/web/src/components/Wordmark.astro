@@ -1,0 +1,26 @@
+---
+/**
+ * 「WZBC MC」字标。按点阵直接画成方块，每格落在整数像素上，
+ * 普通屏幕也清楚：用字体写的话，小字号下 C 的开口会糊成 O。
+ * 名称由外层链接的 aria-label 提供，这里只负责画面。
+ */
+const glyphs: Readonly<Record<string, string>> = {
+  W: '#.....# #.....# #.....# #..#..# #..#..# #..#..# .##.##.',
+  Z: '##### ....# ...#. ..#.. .#... #.... #####',
+  B: '####. #...# #...# ####. #...# #...# ####.',
+  C: '.###. #...# #.... #.... #.... #...# .###.',
+  M: '.##.##. #..#..# #..#..# #..#..# #.....# #.....# #.....#'
+};
+let left = 0;
+const letters = [...'WZBC MC'].flatMap((letter) => {
+  if (letter === ' ') { left += 2; return []; }
+  const rows = glyphs[letter]!.split(' ');
+  const from = left;
+  left += rows[0]!.length + 1;
+  return rows.map((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${from + run.index} ${y}h${run[0].length}v1h-${run[0].length}z`).join('')).join('');
+});
+const width = left - 1;
+---
+<svg class="wordmark" viewBox={`0 0 ${width} 7`} width={width * 3} height="21" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+  {letters.map((d, index) => <path d={d} style={`--i:${index}`} />)}
+</svg>

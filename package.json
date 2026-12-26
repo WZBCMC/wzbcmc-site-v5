@@ -1,0 +1,17 @@
+{
+  "name": "wzbc-demo-01",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "check": "npm --prefix apps/web run check",
+    "test": "npm --prefix apps/web test",
+    "build": "node infra/demo/build.cjs",
+    "package:demo": "node infra/demo/package.cjs",
+    "export:github": "node infra/demo/export.cjs",
+    "preview": "node infra/demo/preview.cjs",
+    "maps:prepare": "node infra/maps/prepare.cjs",
+    "maps:verify": "node infra/maps/verify-artifacts.cjs",
+    "maps:test": "node --test infra/maps/*.test.cjs"
+  }
+}

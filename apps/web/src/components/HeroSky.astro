@@ -1,0 +1,26 @@
+---
+import { narrowScreen, skyIds, skyMedia, type Clip } from '../lib/sky';
+import { stamped } from '../lib/stamp';
+/**
+ * 首屏四种天色，每种一层：静态封面在下，循环视频（可选）在上。素材登记在 lib/sky.ts。
+ * 只有当前这一层参与排版和下载，其余三层收起：图片都写成懒加载，紧跟着的一行脚本把轮到的那张改成立刻显示，
+ * 它在 <head> 里已经预取过了，所以既不闪，也不多下别的天色；视频的地址先放在 data-clips 里，
+ * 由 scripts/sky.ts 判断可以播放以后才去取，所以没有视频、省流量或减少动态效果时不多花一个字节。
+ * 素材登记了 weatherOverlay: 'rain' 时，scripts/rain.ts 会在这一层里再加一块画雨的画布。
+ */
+const clips = (list?: readonly Clip[]): Clip[] | undefined => list?.map((clip) => ({ ...clip, src: stamped(clip.src) }));
+---
+<div class="hero-sky" data-sky-stage>
+  {skyIds.map((id) => { const { poster, alt, camera, video, glow } = skyMedia[id]; return <div class:list={['sky-layer', `sky-${id}`, `is-${camera}`]} data-sky-layer={id} data-camera={camera}>
+    <picture>
+      <source media={narrowScreen} srcset={stamped(poster.narrow.src)} width={poster.narrow.width} height={poster.narrow.height}>
+      <img src={stamped(poster.wide.src)} width={poster.wide.width} height={poster.wide.height} alt={alt} loading="lazy" decoding="async">
+    </picture>
+    {glow && <picture class="night-glow">
+      <source media={narrowScreen} srcset={stamped(glow.narrow.src)} width={glow.narrow.width} height={glow.narrow.height}>
+      <img src={stamped(glow.wide.src)} width={glow.wide.width} height={glow.wide.height} alt="" loading="lazy" decoding="async">
+    </picture>}
+    {video && <video data-clips={JSON.stringify({ wide: clips(video.wide), narrow: clips(video.narrow) })} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture disableRemotePlayback></video>}
+  </div>; })}
+</div>
+<script is:inline>(function(d){var i=d.querySelector('[data-sky-layer="'+(d.documentElement.dataset.sky||'day')+'"] img');if(i){i.fetchPriority='high';i.loading='eager'}})(document)</script>

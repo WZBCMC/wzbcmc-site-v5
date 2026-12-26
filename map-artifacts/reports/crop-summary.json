@@ -1,0 +1,42 @@
+{
+  "profile": "046-main-only-balanced",
+  "mode": "static-only",
+  "livePlayers": false,
+  "productionPublished": false,
+  "reRendered": false,
+  "sourceUnchanged": true,
+  "main": {
+    "tiles": 7502,
+    "bytes": 244145591,
+    "minX": -50,
+    "maxX": 42,
+    "minZ": -43,
+    "maxZ": 44
+  },
+  "removedComponents": [
+    {
+      "tiles": 440,
+      "bytes": 18788409,
+      "minX": 147,
+      "maxX": 168,
+      "minZ": 148,
+      "maxZ": 167
+    },
+    {
+      "tiles": 304,
+      "bytes": 11775750,
+      "minX": -41,
+      "maxX": -23,
+      "minZ": 97,
+      "maxZ": 112
+    }
+  ],
+  "removedMarkers": [
+    "build-area-b",
+    "build-area-a"
+  ],
+  "lodCount": 2,
+  "keptFiles": 7602,
+  "excludedFiles": 967,
+  "excludedBytes": 31523924
+}

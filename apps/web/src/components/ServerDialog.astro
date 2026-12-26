@@ -1,0 +1,9 @@
+---
+import ServerDirectory from './ServerDirectory.astro';
+import { statusApiEnabled } from '../lib/demo';
+import { serviceLinks } from '../lib/services';
+---
+<dialog class="map-dialog service-dialog" id="server-dialog" aria-labelledby="server-dialog-title">
+<div class="dialog-top"><h2 id="server-dialog-title">请选择要连接的服务器。</h2><button type="button" class="dialog-close" data-dialog-close aria-label="关闭服务器地址">×</button></div>
+<div class="dialog-body"><p>模组服两条线路连接同一服务器；复建服单独连接。地址可直接复制到 Java 客户端。</p><ServerDirectory prefix="dialog" compact /><div class="dialog-foot"><span>{statusApiEnabled ? '在线人数是定时更新的快照，显示「状态未知」不等于服务器离线。' : '这里暂时不显示在线人数。'}游戏版本、整合包和准入随周目调整，以 QQ 群 {serviceLinks.qqGroup} 的公告为准；支持 Minecraft Java 正版和皮肤站外置登录。</span><span class="dialog-links"><a href="/launcher.html">下载社团启动器</a><a href="/servers.html">查看完整连接说明</a></span></div></div>
+</dialog>

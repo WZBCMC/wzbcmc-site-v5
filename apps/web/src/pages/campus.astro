@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import '../styles/pins.css';
+import '../styles/campus.css'; // 放在 Layout 之后，才能覆盖公共样式
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CampusSandbox from '../components/CampusSandbox.astro';
+import CampusAlbum from '../components/CampusAlbum.astro';
+import MemberShots from '../components/MemberShots.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { stamped, stillCovers } from '../lib/stamp';
+/** 沙盘的封面是这一页最大的画面。按现在的天色（<head> 前面已经定好）尽早去取，只取这一张 */
+const coverBoot = `(function(d,s){var l=d.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=s[d.documentElement.dataset.sky]||s.day;d.head.append(l)})(document,${JSON.stringify(stillCovers())})`;
+---
+<Layout title="方块温商 · WZBC MC" description="温州商学院校园在《我的世界》里的复建：可以转着看的校园沙盘、沿水渠的游览路线、实景画册与社员截图。" bodyClass="campus-page">
+<link slot="head" rel="preload" href={stamped('/assets/fonts/noto/serif.woff2')} as="font" type="font/woff2" crossorigin>
+<script slot="head" is:inline set:html={coverBoot} />
+<SiteHeader active="campus" />
+<main id="main">
+<CampusSandbox />
+<CampusAlbum><MemberShots /></CampusAlbum>
+<section class="campus-end">
+  <div class="bottom-callout reveal"><div><h2>想参与校园复建？</h2><p>联系社团，了解项目安排与参与方式；地图展示与服务器准入分别办理。</p></div><a class="button" href="/join.html">了解参与方式</a></div>
+</section>
+</main>
+<Lightbox />
+<SiteFooter />
+<script>
+  import '../scripts/marks';
+  import '../scripts/sandbox';
+  import '../scripts/album';
+  import '../scripts/plan';
+  import '../scripts/ruler';
+</script>
+</Layout>

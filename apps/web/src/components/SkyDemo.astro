@@ -1,0 +1,58 @@
+---
+/**
+ * 首屏的天色按钮：自动 / 晴日 / 傍晚 / 晴夜 / 雨天。平时只是照片上一条淡淡的磨砂玻璃，不和下面的状态条、旁边的主按钮抢；指着、走到或选中时才亮一点。
+ * 点哪种换哪种，网址同步成 ?sky=day、dusk、night、rain，刷新或发给别人还是那个样子；「自动」去掉它，回到按时间和天气判断。
+ * 选中的会带到别的页面（scripts/sky.ts）。样式和脚本都在这一个文件里；要撤掉时，删掉这个文件和 pages/index.astro 里的两处 SkyDemo 就行。
+ */
+const skies = [['', '自动'], ['day', '晴日'], ['dusk', '傍晚'], ['night', '晴夜'], ['rain', '雨天']] as const;
+---
+<div class="sky-demo needs-js" data-leave data-sky-demo role="group" aria-label="切换天色"><span aria-hidden="true">天色</span>{skies.map(([id, name]) => <button type="button" data-pick-sky={id} aria-pressed={id === ''}>{name}</button>)}</div>
+
+<style is:global>
+  /* 桌面在状态条右上角，竖屏排在两个按钮上面。绝对定位，不占版面。
+   * 底色、亮边都从这种天色的照片玻璃和主按钮亮边调出来（lib/sky.ts）：--veil 是玻璃有多实，亮的照片垫厚一点，字才看得清 */
+  .sky-demo { --veil: 70%; --edge: color-mix(in srgb, var(--main-edge) 30%, #0000); position: absolute; z-index: 4; right: 0; bottom: calc(100% + 12px); display: flex; align-items: center; gap: 1px; padding: 2px 3px 2px 13px; border-radius: 99px; background: color-mix(in srgb, var(--photo-glass) var(--veil), #0000); -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15); color: #fff; font-size: 13.5px; font-weight: 500; line-height: 1.4; white-space: nowrap; text-shadow: 0 1px 3px #0a0618b3; box-shadow: inset 0 0 0 .5px var(--edge); transition: background-color .25s, box-shadow .25s; }
+  :root[data-sky="dusk"] .sky-demo { --veil: 58%; } :root[data-sky="night"] .sky-demo { --veil: 34%; } :root[data-sky="rain"] .sky-demo { --veil: 56%; }
+  .sky-demo:is(:hover, :focus-within) { --veil: 82%; --edge: color-mix(in srgb, var(--main-edge) 60%, #0000); }
+  .sky-demo span { margin-right: 4px; font-size: 13px; opacity: .8; }
+  .sky-demo button { position: relative; min-height: 32px; padding: 2px 10px; border-radius: 99px; opacity: .84; transition: background-color .2s, opacity .2s, box-shadow .2s; }
+  .sky-demo button::before { content: ""; position: absolute; inset: -4px 0; } /* 看着小，点得到的地方有 40 高 */
+  .sky-demo button:is(:hover, :focus-visible) { opacity: 1; background: #ffffff1f; }
+  .sky-demo button[aria-pressed="true"] { opacity: 1; font-weight: 700; background: color-mix(in srgb, var(--main-edge) 24%, #0000); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--main-edge) 70%, #0000); }
+  .sky-demo button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 5px #1b113fcc; }
+  .sky-demo button[data-now]::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 10px; height: 1.5px; margin-left: -5px; border-radius: 2px; background: currentColor; opacity: .8; } /* 自动时，短线标出现在是哪一种 */
+  .sky-demo button[data-wait] { opacity: .82; } /* 照片还在路上 */
+  .opening[data-moving] .sky-demo { -webkit-backdrop-filter: none; backdrop-filter: none; } /* 一往下滑就不再逐帧模糊 */
+  @media (max-width: 860px), (max-aspect-ratio: 19/20) { .sky-demo { left: 0; width: fit-content; margin-inline: auto; bottom: calc(100% + 84px); } }
+  @media (max-width: 860px) { .sky-demo { bottom: calc(100% + 78px); padding: 0 3px 0 12px; } .sky-demo button { min-width: 48px; min-height: 44px; padding-inline: 9px; } .sky-demo button::before { inset: 0; } }
+</style>
+
+<script>
+  const root = document.documentElement, buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-pick-sky]')];
+  const pinnedSky = (): string => ('skyFixed' in root.dataset ? root.dataset.sky ?? '' : '');
+  /** 挑了哪一种；空 = 自动。从别的页面点回来时，挑过的天色会跟着过来 */
+  let want = pinnedSky(), frame = 0, soon: ReturnType<typeof setTimeout> | undefined;
+  const mark = (): void => {
+    if (!('skyFixed' in root.dataset)) want = '';
+    const now = root.dataset.sky;
+    for (const button of buttons) {
+      const id = button.dataset.pickSky ?? '';
+      button.setAttribute('aria-pressed', String(id === want));
+      button.toggleAttribute('data-now', !want && id === now);
+      button.toggleAttribute('data-wait', !!want && id === want && want !== now);
+    }
+  };
+  for (const button of buttons) button.addEventListener('click', () => {
+    want = button.dataset.pickSky ?? '';
+    root.toggleAttribute('data-sky-fixed', !!want);
+    const url = new URL(location.href);
+    if (want) url.searchParams.set('sky', want); else url.searchParams.delete('sky');
+    history.replaceState(history.state, '', url);
+    mark(); // 按钮先亮起来，换照片的活等这一帧画完再开始；连着点时只做最后一次
+    cancelAnimationFrame(frame); clearTimeout(soon);
+    frame = requestAnimationFrame(() => { soon = setTimeout(() => { document.dispatchEvent(new CustomEvent('sky:pick', { detail: { sky: want || null } })); }, 0); });
+  });
+  document.addEventListener('sky:change', mark);
+  addEventListener('pageshow', (event) => { if (event.persisted) { want = pinnedSky(); mark(); } });
+  mark();
+</script>

@@ -1,0 +1,31 @@
+---
+import Photo from './Photo.astro';
+import { placeNames as names } from '../lib/buildings';
+import { photos, type PhotoId } from '../lib/photos';
+/** 画册里的六处实景，整屏轮播。切换由 scripts/carousel.ts 负责；各处的称呼来自 lib/buildings.ts。 */
+interface Scene { photo: PhotoId; name: string; note: string }
+const scenes: readonly Scene[] = [
+  { photo: 'channel', name: names.channel, note: '一条水渠，两排红叶，一直通到广场。' },
+  { photo: 'plaza', name: names.plaza, note: '穿过绿篱，两翼红砖楼向中间合拢。' },
+  { photo: 'avenue', name: '石板大道', note: '石板会反光，把天空也铺在脚下。' },
+  { photo: 'sunset', name: `傍晚的${names.track}`, note: '太阳落到看台背后，草地留下一道光。' },
+  { photo: 'redleaf', name: names.white, note: '白墙高楼之间，几棵树先红了。' },
+  { photo: 'tower', name: names.pink, note: '转过路口，整面窗格都染上暖色。' }
+];
+---
+<section class="walk" aria-label="校园实景" aria-roledescription="轮播" data-carousel data-transition="fade" data-interval="7000">
+  <div class="stage-media" id="walk-slides">
+    {scenes.map((scene, index) => <figure data-slide data-caption={scene.name} role="group" aria-roledescription="幻灯片" aria-label={`第 ${index + 1} 张，共 ${scenes.length} 张`} hidden={index !== 0}>
+      <Photo id={scene.photo} ahead={index === 0} sizes="(max-width: 860px) 210vw, 100vw" alt={`温州商学院校园复建：${photos[scene.photo].alt}`} />
+      <figcaption><h3>{scene.name}</h3><p>{scene.note}</p></figcaption>
+    </figure>)}
+  </div>
+  <div class="walk-dock slab" role="group" aria-label="选择场景" data-carousel-dots hidden>
+    {scenes.map((scene, index) => <button type="button" data-carousel-dot={index}><img src={photos[scene.photo].thumb} width="480" height="280" alt="" loading="lazy" decoding="async"><span>{scene.name}</span></button>)}
+    <button type="button" class="walk-toggle" data-carousel-toggle aria-label="暂停轮播"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="pause-mark" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="play-mark" d="M4 2h3v2h2v2h2v4H9v2H7v2H4z"/></svg></button>
+  </div>
+  <p class="walk-message" role="status" aria-live="polite" data-carousel-status></p>
+  <p class="vh" id="walk-help" data-carousel-help hidden>影像自动轮播，悬停或聚焦时暂停。点小图或用左右方向键选图；聚焦影像区域时空格键锁定或解除暂停；触屏可左右滑动。减少动态效果时不自动切换。</p>
+  <a class="carousel-fallback text-link" href="/campus.html#album" hidden>浏览校园画册</a>
+  <noscript><p class="walk-nojs">当前展示{names.channel}，其他场景可在<a href="/campus.html#album">校园画册</a>里看。</p></noscript>
+</section>

@@ -1,0 +1,21 @@
+name: Map artifact integrity
+on:
+  push:
+    paths: ['map-artifacts/**', 'infra/maps/**', 'infra/demo/**', 'infra/nginx/demo-locations.conf', '.gitattributes', '.github/workflows/map-artifacts.yml']
+  pull_request:
+    paths: ['map-artifacts/**', 'infra/maps/**', 'infra/demo/**', 'infra/nginx/demo-locations.conf', '.gitattributes', '.github/workflows/map-artifacts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-maps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run maps:test
+      - run: node infra/maps/verify-artifacts.cjs --archive map-artifacts

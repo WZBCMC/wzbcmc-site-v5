@@ -1,0 +1,138 @@
+/* 基础：字体、重置、玻璃、按钮、焦点、换页。
+ * 颜色不写在样式表里：四种天色的全部颜色在 lib/sky.ts 的 skyTheme，由 Layout 直接写进 <head>，九个页面同一份。
+ * 下面把大面积的几种登记成 @property，天色在眼前换的时候才能平滑过渡。initial-value 只是语法要求，平时用不到。 */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --bg2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --bg3 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --tx { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --tx2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --rule { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --glass { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --glass-solid { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --glass-tx { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --glass-tx2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --glass-line { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --chip { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --cta { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --cta-hover { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --cta-tx { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --table { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --paper { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --paper2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --paper-tx { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --paper-tx2 { syntax: "<color>"; inherits: true; initial-value: #0000; }
+
+:root {
+  --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --head: "WZBC Heading", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --serif: "WZBC Serif", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --px: "Pixelify Sans", var(--sans);
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --m: clamp(16px, 3.4vw, 48px);
+  --radius: 24px;
+  --ease: cubic-bezier(.22, .61, .2, 1);
+  --nav-h: 68px; --nav-top: 20px;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-h) + var(--nav-top) + 20px);
+  -webkit-text-size-adjust: 100%;
+  transition: --bg .9s, --bg2 .9s, --bg3 .9s, --card .9s, --tx .9s, --tx2 .9s, --rule .9s, --accent .9s, --glass .9s, --glass-solid .9s, --glass-tx .9s, --glass-tx2 .9s, --glass-line .9s, --chip .9s, --cta .9s, --cta-hover .9s, --cta-tx .9s, --table .9s, --paper .9s, --paper2 .9s, --paper-tx .9s, --paper-tx2 .9s;
+}
+/* 渲染图（不是照片）夜里的样子：素模换成月光色，上了色的压暗一档。照片一律不加滤镜 */
+:root[data-sky="night"] { --moonlit: brightness(.52) sepia(.45) hue-rotate(205deg) saturate(1.5); --dimmed: brightness(.6) saturate(1.1); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 400 17px/1.8 var(--sans); color: var(--tx); background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; min-height: 100svh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
+img, svg, canvas { display: block; }
+img { max-width: 100%; height: auto; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+h1, h2, h3 { font-family: var(--head); font-weight: 900; line-height: 1.25; letter-spacing: -.015em; word-break: keep-all; overflow-wrap: anywhere; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+code { font-family: var(--mono); white-space: nowrap; }
+.nb { white-space: nowrap; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--cta); border-radius: 10px; }
+
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--m); }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 16px; top: -90px; z-index: 99; background: var(--card); color: var(--tx); padding: 12px 20px; border-radius: 12px; font-weight: 700; }
+.skip:focus { top: 16px; }
+.big { font-size: clamp(36px, 5.2vw, 80px); line-height: 1.16; letter-spacing: -.025em; text-wrap: balance; }
+
+/* 玻璃：边缘清透折射，中间磨砂，保证文字可读。Hyalite 可用时由脚本写入 --hyalite */
+.glass { position: relative; isolation: isolate; color: var(--glass-tx); -webkit-backdrop-filter: var(--hyalite, blur(14px) saturate(1.4)); backdrop-filter: var(--hyalite, blur(14px) saturate(1.4)); box-shadow: var(--hyalite-edge, inset 0 0 0 1px #ffffff70), inset 0 1px 0 #ffffff8c, var(--cast, 0 24px 60px -24px #0d083080, 0 4px 14px -6px #0d083040); }
+.glass::before { content: ""; position: absolute; inset: var(--gi, 7px); z-index: -1; border-radius: inherit; background: var(--glass); filter: blur(var(--gb, 7px)); }
+
+/* 深色板：和首屏的深色玻璃同一套颜色，但底子接近不透明，不做实时模糊。
+ * 滚动时会经过大片照片、地图的面板都用它，整页只有顶栏还在实时磨砂，滑起来才不会顿 */
+.slab { --accent: #dfc8ff; --glass-tx2: #e6def5; --glass-line: #ffffff2b; --chip: #ffffff26; --cta: #fff; --cta-tx: #3d0f58; position: relative; color: #fff; background: linear-gradient(#ffffff1a, #ffffff00 42%), var(--slab, #1b113fe0); box-shadow: inset 0 0 0 1px #ffffff2b, inset 0 1px 0 #ffffff47, 0 20px 34px -26px #0a0630cc; }
+
+/* 按钮 */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 8px 28px; border-radius: 99px; background: var(--cta); color: var(--cta-tx); font-weight: 700; font-size: 17px; line-height: 1.3; text-align: center; white-space: nowrap; box-shadow: 0 16px 34px -16px #2a0a4cb3; position: relative; overflow: hidden; transition: background-color .2s, translate .3s var(--ease), box-shadow .3s; }
+.button:hover { background: var(--cta-hover); translate: 0 -2px; box-shadow: 0 22px 38px -16px #2a0a4cd9; }
+.button:active { translate: 0 0; }
+.button::after { content: ""; position: absolute; inset: -20% auto -20% -40%; width: 34%; background: linear-gradient(90deg, #fff0, #ffffff52, #fff0); transform: skewX(-18deg); opacity: 0; pointer-events: none; }
+.button:hover::after { animation: glint .9s var(--ease); }
+.button.glass { background: none; color: var(--glass-tx); overflow: visible; }
+.button.glass::after { display: none; }
+.button.glass:hover { background: #ffffff2e; }
+.button[disabled] { background: #6d5f7d; color: #fff; box-shadow: none; cursor: not-allowed; translate: none; }
+@keyframes glint { 0% { opacity: 0; left: -40%; } 25% { opacity: 1; } 100% { opacity: 0; left: 110%; } }
+.text-link { font-weight: 700; color: var(--accent); background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 3px; transition: background-size .35s var(--ease); }
+.text-link:hover { background-size: 0 2px; background-position: 100% 100%; }
+.arrow { width: 16px; height: 16px; flex: none; transition: transform .25s; }
+a:hover > .arrow, a:hover .arrow { transform: translate(3px, -3px); }
+
+/* 单选分段控件：3D / 2D 开关 */
+.segmented { display: inline-flex; gap: 4px; padding: 6px; border-radius: 99px; --gi: 4px; --gb: 5px; }
+.segmented label { position: relative; cursor: pointer; display: block; }
+.segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segmented span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 18px 4px 14px; border-radius: 99px; font-weight: 700; font-size: 16px; line-height: 1.3; white-space: nowrap; transition: background-color .3s, color .3s, box-shadow .3s; }
+.segmented input:hover + span { background: #ffffff57; }
+.segmented input:checked + span { background: var(--cta); color: var(--cta-tx); box-shadow: 0 8px 20px -10px #1c0f2ecc; }
+.segmented input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--cta); }
+.segmented input:focus-visible { outline: 0; box-shadow: none; }
+
+/* 首屏以上的入场用纯 CSS；减少动态效果或不支持动画时直接是最终样子 */
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes rise-solid { from { translate: 0 18px; } }
+/* 地标编号的脉冲：每一轮大部分时间是静止的 */
+@keyframes pulse { 0%, 70% { opacity: 0; scale: 1; } 74% { opacity: .8; } 100% { opacity: 0; scale: 1.9; } }
+
+.scroll-progress { position: fixed; z-index: 60; inset: 0 0 auto; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+/* 时间线要经过变量：写成字面值时，构建会把它并进 animation 简写，浏览器不认，整条动画就没了 */
+@supports (animation-timeline: scroll()) { .scroll-progress { --by: scroll(root); animation: progress linear both; animation-timeline: var(--by); } }
+@keyframes progress { to { transform: scaleX(1); } }
+
+/* 换页。开启它的 @view-transition 写在 Layout 的 <head> 最前面。
+ * 正文：旧页原样垫着，新页在上面用 180 毫秒淡进来，中间没有露底的时候；垫底的颜色就是当前天色的纸，晴夜不会闪白。
+ * 顶栏：每一页都在同一个位置，直接换成新页那条，不移动、不淡。快照里没有背后的模糊，补在它那一组上。 */
+::view-transition { background: var(--bg); }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: page-in .18s ease-out both; }
+@keyframes page-in { from { opacity: 0; } }
+::view-transition-group(site-header) { z-index: 2; border-radius: 34px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+::view-transition-old(site-header) { display: none; }
+
+@media (max-width: 860px) {
+  :root { --m: 16px; --nav-h: 60px; --nav-top: 12px; }
+  body { font-size: 16.5px; }
+  .button { min-height: 54px; padding: 8px 22px; font-size: 16px; }
+  .segmented span { padding: 4px 14px 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .scroll-progress { display: none; }
+}
+/* 降低透明度、提高对比度：玻璃换成不透明的底，深色玻璃仍是深底白字 */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .button.glass, .button.glass:hover { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(var(--glass-solid), var(--glass-solid)), var(--bg); }
+}
+@media (prefers-contrast: more) { .glass { outline: 2px solid var(--glass-tx); } }
+@media print { .site-header, .scroll-progress { display: none; } }

@@ -1,0 +1,14 @@
+---
+/**
+ * 2D 地图，网址 /campus-maps/2d/。
+ * 全站的网页按「文件」输出（campus.html），而地图一直是目录网址，所以多套一层 index 文件夹，生成的正好是 campus-maps/2d/index.html。
+ * 地图数据（manifest.json、chunks/ 等）由部署时放进同一个 campus-maps/ 目录。
+ * 访问分析不放在这里：它要逐帧记录页面变化，而名称牌一直跟着地图在动，会拖慢画面。以前的两套地图里也没有。
+ */
+import Layout from '../../../../layouts/Layout.astro';
+import '../../../../styles/map.css';
+import MapApp from '../../../../components/MapApp.astro';
+---
+<Layout title="方块温商 2D 地图 · WZBC MC" description="从正上方俯瞰温州商学院校园复建：南区与东北新区同在一张图上，可按名称找楼、认路，沿水渠游览。" bodyClass="map-page" analytics={false} chrome={false}>
+<main id="main"><MapApp view="2d" /></main>
+</Layout>

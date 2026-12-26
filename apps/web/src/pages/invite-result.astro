@@ -1,0 +1,60 @@
+---
+/**
+ * 校外申请的结果页，网址 /invite-result#凭证（nginx 和本地预览把它对到 invite-result.html，不带凭证也能打开）。
+ * 凭证等于钥匙：<head> 里第一时间从地址栏拿走，只留在内存里；整页只许连本站，不放访问分析，不带 Referer，不进搜索引擎。
+ * 每种结果各写一块，scripts/receipt.ts 只负责切换和填字。管理员写的说明用 textContent 填，不会当成网页代码。
+ */
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SkyPhoto from '../components/SkyPhoto.astro';
+import { receiptBoot, sealedPolicy } from '../lib/application';
+import { demoMode, inviteReceiptEnabled } from '../lib/demo';
+import { serviceLinks } from '../lib/services';
+---
+<Layout title="校外申请结果 · WZBC MC" description="用提交申请时保存的私密链接查看审核进度。" analytics={false}>
+<Fragment slot="head">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content={sealedPolicy}>
+<script is:inline set:html={receiptBoot()} />
+</Fragment>
+<SiteHeader active="skin" />
+<main id="main">
+<section class="receipt-hero">
+<SkyPhoto day="channel" dusk="sunset" night="nightchannel" rain="rainroad" />
+<div class="wrap receipt-wrap">
+<nav class="breadcrumb" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/invite.html">邀请码</a><span aria-hidden="true">/</span><span aria-current="page">申请结果</span></nav>
+<h1>校外申请结果</h1>
+<div class="glass receipt-card" data-receipt data-receipt-enabled={inviteReceiptEnabled ? 'true' : 'false'} data-view={inviteReceiptEnabled ? 'loading' : 'closed'}>
+<div role="status" aria-live="polite">
+<div data-view-of="loading" hidden={!inviteReceiptEnabled}><span class="receipt-tag">查询中</span><h2>正在查询审核结果</h2><p class="needs-js">通常几秒内就有结果。</p><noscript><p>查询结果需要浏览器开启 JavaScript。开启以后，请重新打开你保存的私密链接。</p></noscript></div>
+<div data-view-of="pending" hidden><span class="receipt-tag">等待审核</span><h2>管理员还没有处理</h2><p>申请已经收到，不用重复提交。过一段时间再打开这条私密链接，或者点下面的按钮刷新。</p>
+<dl class="receipt-facts"><div><dt>提交时间</dt><dd data-receipt-since></dd></div><div><dt>最晚等到</dt><dd data-receipt-until></dd></div><div><dt>还剩</dt><dd data-receipt-left></dd></div></dl>
+<p class="receipt-small">到期还没有结果，这份申请会自动作废，可以重新提交。需要催办时，把提交成功时显示的 16 位申请编号告诉管理员，不要发这条私密链接。</p></div>
+<div data-view-of="approved" hidden><span class="receipt-tag" data-tone="good">已通过</span><h2>可以注册皮肤站了</h2><p>复制下面的邀请码，在皮肤站注册时填写。邀请码只能用一次。</p>
+<div class="secret"><span class="secret-label">邀请码</span><code data-receipt-code></code><button type="button" class="copy-button" data-receipt-copycode>复制邀请码</button><span class="copy-status" data-receipt-codecopied role="status"></span></div>
+<a class="button" data-receipt-register target="_blank" rel="noopener noreferrer" hidden>前往皮肤站注册</a>
+<p data-receipt-noregister hidden>注册链接没有通过安全检查，已经隐藏。请从<a href={serviceLinks.skin} target="_blank" rel="noopener noreferrer">皮肤站首页</a>进入注册，邀请码仍然可以使用。</p>
+<dl class="receipt-facts"><div><dt>使用期限</dt><dd data-receipt-until></dd></div><div><dt>还剩</dt><dd data-receipt-left></dd></div></dl>
+<p class="receipt-small">到期没有注册，邀请码会被收回，需要重新申请。</p></div>
+<div data-view-of="rejected" hidden><span class="receipt-tag" data-tone="bad">未通过</span><h2>这次申请没有通过</h2><p>管理员的说明：</p><blockquote class="receipt-reason" data-receipt-reason></blockquote>
+<p>按说明补充以后，可以<a href="/invite.html#apply">重新提交申请</a>；有疑问请<a href="/join.html#contact">联系管理员</a>。</p>
+<dl class="receipt-facts"><div><dt>这条结果保留到</dt><dd data-receipt-until></dd></div><div><dt>还剩</dt><dd data-receipt-left></dd></div></dl></div>
+<div data-view-of="used" hidden><span class="receipt-tag" data-tone="good">已使用</span><h2>邀请码已经用来注册了</h2><p>直接登录皮肤站就可以。如果不是你本人注册的，请尽快<a href="/join.html#contact">联系管理员</a>。</p><a class="button" href={serviceLinks.skin} target="_blank" rel="noopener noreferrer">前往皮肤站</a></div>
+<div data-view-of="expired" hidden><span class="receipt-tag">已过期</span><h2>这份申请已经过期</h2><p>等待审核超过 7 天，或者有结果以后超过 48 小时，申请会自动作废，没有用掉的邀请码也已收回。仍然需要的话，请重新提交一份。</p><a class="button" href="/invite.html#apply">重新申请</a></div>
+<div data-view-of="unknown" hidden><span class="receipt-tag">没有找到</span><h2>没有对应的申请</h2><p>请确认打开的是提交成功时保存的那条私密链接，并且复制完整。如果当时提示提交失败，说明申请没有登记成功，请重新提交。</p><a class="button" href="/invite.html#apply">回到申请页面</a></div>
+<div data-view-of="broken" hidden><span class="receipt-tag">链接不完整</span><h2>这条私密链接不完整</h2><p>链接里 # 号后面应该有 64 位字母和数字，可能是复制时漏掉了一段。请回到保存它的地方重新复制。</p><a class="button" href="/invite.html#apply">回到申请页面</a></div>
+<div data-view-of="missing" hidden><span class="receipt-tag">需要私密链接</span><h2>请从私密链接打开</h2><p>这个页面只认提交申请时给你的那条链接。为了不泄露，打开以后地址栏里的凭证会立刻清除，所以刷新整个网页、或者收藏现在的地址，都会回到这里。请重新打开你保存的链接。</p><a class="button" href="/invite.html#apply">还没有申请，去提交</a></div>
+<div data-view-of="trouble" hidden><span class="receipt-tag" data-tone="bad">没有查到</span><h2>暂时查不到结果</h2><p data-receipt-trouble></p><p class="receipt-small">这不影响你的申请。请稍候再刷新，不要关闭本页面。</p></div>
+<div data-view-of="closed" hidden={inviteReceiptEnabled}><span class="receipt-tag">未开放</span><h2>{demoMode ? '这里是演示页面' : '查询暂时关闭'}</h2><p>{demoMode ? '演示版本不连接申请服务，也不会查询任何链接。正式开放以后，在这里可以看到审核进度、邀请码和未通过的原因。' : '已经提交的申请不受影响，请保存好你的私密链接，稍后再打开。'}</p><a class="button" href="/invite.html">回到邀请码页面</a></div>
+</div>
+<div class="receipt-tools" data-receipt-tools hidden><button type="button" class="copy-button" data-receipt-refresh>刷新结果</button><button type="button" class="copy-button" data-receipt-copylink>复制这条私密链接</button><span class="copy-status" data-receipt-linkcopied role="status"></span><p class="receipt-small" data-receipt-note role="status" hidden></p></div>
+</div>
+</div>
+<span class="nav-turn" data-nav-turn aria-hidden="true"></span>
+</section>
+<div class="wrap page-body"><section class="info-section receipt-help"><h2>保管好你的私密链接</h2><div><ol><li>拿到链接的人都能看到结果和邀请码，不要发到群里。</li><li>打开以后，地址栏里的凭证会立刻清除。请留着原来保存的那条，不要收藏打开后的地址。</li><li>链接丢了无法找回，管理员也查不到，只能重新提交申请。</li></ol></div></section></div>
+</main>
+<script>import '../scripts/ahead'; import '../scripts/receipt';</script>
+<SiteFooter /></Layout>

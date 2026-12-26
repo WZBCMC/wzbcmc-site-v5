@@ -1,0 +1,1 @@
+{"worlds":[{"name":"minecraft_overworld","icon":"","display_name":"校园复建 · 二维导览","type":"normal","order":0}],"ui":{"sidebar":{"player_list_label":"实时玩家未启用","world_list_label":"世界","pinned":"unpinned"},"coordinates":{"html":"坐标<br/>{x}, {z}","enabled":true},"link":{"enabled":true},"title":"校园复建 · 二维地图"}}

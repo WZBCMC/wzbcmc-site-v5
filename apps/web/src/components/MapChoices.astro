@@ -1,0 +1,25 @@
+---
+import { demoMode, demoMapsEnabled } from '../lib/demo';
+import { stamped } from '../lib/stamp';
+import { map2dLink, map3dLink, targets } from '../lib/campus';
+// 地图与官网同站部署在 /campus-maps/，不跳转独立子域名。
+// enabled 仅当构建时未随包提供地图资源（PUBLIC_DEMO_MAPS 未开启）时为 false。
+const enabled = !demoMode || demoMapsEnabled;
+const map2d = enabled ? '/campus-maps/2d/' : '/maps.html#map-release-note';
+const map3d = enabled ? '/campus-maps/3d/' : '/maps.html#map-release-note';
+// 想直接看某一处：有地图就在地图里打开那一处，3D、2D 可以换；没有就去沙盘。称呼来自 lib/buildings.ts。
+const lists = enabled
+  ? [{ view: '3d', spots: targets.map((place) => ({ name: place.name, href: map3dLink(place), pick: undefined })) }, { view: '2d', spots: targets.map((place) => ({ name: place.name, href: map2dLink(place), pick: undefined })) }]
+  : [{ view: '3d', spots: targets.map((place) => ({ name: place.name, href: `/campus.html#spot-${place.id}`, pick: place.id })) }];
+// 弹窗里一份、地图入口页一份，两组单选框不能同名
+const group = `map-spots-${Astro.props.in ?? 'page'}`;
+interface Props { in?: string }
+---
+<div class="service-choices">
+<a class="service-choice is-plan" href={map2d}><img src={stamped('/assets/maps/map-2d.webp')} width="1440" height="810" alt="" loading="lazy" decoding="async"><b>2D</b><strong>俯瞰校园</strong><span>从正上方看全校，楼影分明，道路和楼名一目了然。</span><small>{enabled ? '正北朝上，南区和东北新区都在' : '这份网页没有带上地图'}</small></a>
+<a class="service-choice is-tilted" href={map3d}><img src="/assets/maps/map-3d-900.webp" width="900" height="506" alt="" loading="lazy" decoding="async"><b>3D</b><strong>空间导览</strong><span>飞到楼前面，凑近看阳台和窗格。</span><small>{enabled ? '原版方块材质，跟着天色变' : '这份网页没有带上地图'}</small></a>
+</div>
+<div class="map-spots">
+{enabled ? <fieldset class="segmented"><legend class="vh">在哪一种地图里打开</legend><label><input type="radio" name={group} value="3d" checked><span>3D</span></label><label><input type="radio" name={group} value="2d"><span>2D</span></label></fieldset> : <span aria-hidden="true">在校园沙盘里直接看</span>}
+{lists.map(({ view, spots }) => <nav class={`in-${view}`} aria-label={enabled ? `在 ${view.toUpperCase()} 地图里直接看` : '在校园沙盘里直接看'}><ul>{spots.map(({ name, href, pick }) => <li><a href={href} data-pick={pick}>{name}</a></li>)}</ul></nav>)}
+</div>

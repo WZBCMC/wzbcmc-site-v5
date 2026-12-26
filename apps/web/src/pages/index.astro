@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/site.css';
+import '../styles/pins.css';
+import '../styles/home.css'; // 放在 Layout 之后，才能覆盖公共样式
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import HomeOpening from '../components/HomeOpening.astro';
+import HomeServers from '../components/HomeServers.astro';
+import SkyPhoto from '../components/SkyPhoto.astro';
+import SkyDemo from '../components/SkyDemo.astro';
+import MapPanes from '../components/MapPanes.astro';
+import CampusWalk from '../components/CampusWalk.astro';
+import Arrow from '../components/Arrow.astro';
+import { serviceLinks, servers } from '../lib/services';
+import { inviteApiEnabled, inviteApplicationEnabled } from '../lib/demo';
+const modded = servers[0]!.routes[0]!.address;
+---
+<Layout title="WZBC MC · 温州商学院 Minecraft 社团" description="温州商学院 Minecraft 社团：校园复建、联机与共同创作。" bodyClass="home-edition" home>
+<SiteHeader active="home" />
+<main id="main">
+<HomeOpening>
+  <h1 class="hero-brand-title" id="hero-title" aria-label="温州商学院 Minecraft 社团官网 · 方块温商（校园复建）">
+    <span class="title-day" aria-hidden="true" data-leave>遇见另一座</span>
+    <span class="title-night" aria-hidden="true" data-leave>天黑以后，<br>校园还<em>亮着</em>。</span>
+    <span class="title-rain" aria-hidden="true" data-leave>下着雨，<br>也来<em>走走</em>。</span>
+  </h1>
+  <div class="hero-side">
+    <p class="hero-lead" data-leave>在方块之间，<br>创造属于我们的校园世界。</p>
+    <div class="hero-cta" data-leave="lift"><a class="button glass button-main" data-lens="main" href="/campus.html" data-leave="fade" data-enter>走进方块温商</a><a class="button glass" data-lens="btn" data-leave="fade" href="/campus.html#album">翻开画册</a></div>
+  </div>
+  <div class="hero-foot"><HomeServers /><SkyDemo /></div>
+  <div class="enter" data-enter-progress role="status" hidden><p>正在铺开校园沙盘</p><i role="progressbar" aria-label="校园沙盘的下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></i></div>
+</HomeOpening>
+
+<section class="leaf" aria-labelledby="leaf-title" data-cover>
+  <div class="leaf-ruler" aria-hidden="true" data-ruler><div class="ruler-hand"><b data-ruler-value>0</b></div></div>
+  <div class="leaf-title"><h2 id="leaf-title">校园画册</h2><p class="leaf-motto"><span class="vh">以方块为尺</span><span aria-hidden="true" data-cover-letters><i>以</i><i>方</i><i>块</i><i>为</i><i>尺</i></span></p></div>
+  <p class="reveal">道路、楼宇、水景、场地，一章一章慢慢翻。这些画面都在社团复建的校园里截取，点小图换个地方站。</p>
+  <a class="button reveal" href="/campus.html#album">翻开画册 <Arrow /></a>
+</section>
+<CampusWalk />
+<MapPanes />
+
+<section class="come" id="join" aria-labelledby="come-title">
+  <SkyPhoto day="stand" dusk="sunset" night="nightdorm" rain="rainplaza" />
+  <div class="come-head"><h2 class="big" id="come-title">三步，走进来。</h2><p>不必已经是建筑高手，带上好奇心就行。</p></div>
+  <ol class="come-steps slab" data-reveal-stagger>
+    <li><b>1</b><h3>加入社团 QQ 群</h3><p>通知、版本说明和提问都在群里。</p><button type="button" class="come-act needs-js" data-copy={serviceLinks.qqGroup} data-status="come-status" data-copy-success="群号已复制，可在 QQ 中搜索并申请加入。" data-copy-error={`复制未成功，请手动输入群号 ${serviceLinks.qqGroup}。`}>复制群号 {serviceLinks.qqGroup}</button><noscript><span class="come-act">群号 {serviceLinks.qqGroup}</span></noscript></li>
+    <li><b>2</b><h3>需要皮肤时，注册皮肤站</h3><p>{inviteApiEnabled ? `名单内的同学用姓名和 11 位学号领取邀请码，${inviteApplicationEnabled ? '名单外可以在线申请。' : '名单外请联系管理员。'}` : '注册需要邀请码。领取服务正在接入，可先查看流程，或联系管理员。'}</p><a class="come-act" href="/invite.html">{inviteApiEnabled ? '领取邀请码' : '查看领取说明'} <Arrow /></a></li>
+    <li><b>3</b><h3>复制地址，进入服务器</h3><p>先向管理员确认游戏版本与准入，再到「多人游戏」里添加服务器，或用<a href="/launcher.html">社团启动器</a>直接进服。</p><button type="button" class="come-act needs-js" data-copy={modded} data-status="come-status" data-copy-success="模组服地址已复制。" data-copy-error={`复制未成功，请手动输入 ${modded}。`}>复制模组服地址</button><noscript><span class="come-act">{modded}</span></noscript></li>
+    <li class="come-note"><p>进群不等于正式入社。正式入社以每年十月左右的校内招新登记表为准。</p><p class="come-status" id="come-status" role="status" aria-live="polite" data-transient></p></li>
+  </ol>
+</section>
+
+<section class="closing" aria-labelledby="closing-title">
+  <SkyPhoto day="overlook" dusk="tower" night="nightchannel" rain="rainroad" />
+  <div class="reveal"><h2 class="big" id="closing-title">下一块方块，<br>由你放下。</h2><p>先加入 QQ 群，了解近期的活动与安排。</p></div>
+  <a class="button" href="/join.html">加入社团</a>
+</section>
+</main>
+<SiteFooter weather />
+<script>
+  import '../scripts/sky';
+  import '../scripts/marks';
+  import '../scripts/opening';
+  import '../scripts/enter';
+  import '../scripts/carousel';
+  import '../scripts/ahead';
+  import '../scripts/ruler';
+</script>
+</Layout>

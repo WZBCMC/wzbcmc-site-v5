@@ -1,0 +1,70 @@
+{
+  "mode": "static-only",
+  "livePlayers": false,
+  "profile": "046-main-only-balanced",
+  "productionPublished": false,
+  "reRendered": false,
+  "main": {
+    "tiles": 7502,
+    "bytes": 244145591,
+    "minX": -50,
+    "maxX": 42,
+    "minZ": -43,
+    "maxZ": 44
+  },
+  "removedComponents": [
+    {
+      "tiles": 440,
+      "bytes": 18788409,
+      "minX": 147,
+      "maxX": 168,
+      "minZ": 148,
+      "maxZ": 167
+    },
+    {
+      "tiles": 304,
+      "bytes": 11775750,
+      "minX": -41,
+      "maxX": -23,
+      "minZ": 97,
+      "maxZ": 112
+    }
+  ],
+  "removedMarkers": [
+    "build-area-b",
+    "build-area-a"
+  ],
+  "lodCount": 2,
+  "squaremap": {
+    "copied": 150,
+    "maskedTiles": 15,
+    "removedTiles": 17,
+    "removedMarkers": 2
+  },
+  "settings": {
+    "version": "5.16",
+    "useCookies": true,
+    "defaultToFlatView": false,
+    "startLocation": "campus:186:-50:-559:220:0:0.8:0:0:perspective",
+    "resolutionDefault": 1,
+    "minZoomDistance": 5,
+    "maxZoomDistance": 6000,
+    "hiresSliderMax": 300,
+    "hiresSliderDefault": 192,
+    "hiresSliderMin": 0,
+    "lowresSliderMax": 4000,
+    "lowresSliderDefault": 900,
+    "lowresSliderMin": 500,
+    "mapDataRoot": "maps",
+    "liveDataRoot": "maps",
+    "maps": [
+      "campus"
+    ],
+    "scripts": [
+      "campus-static.js"
+    ],
+    "styles": [
+      "campus-theme.css"
+    ]
+  }
+}

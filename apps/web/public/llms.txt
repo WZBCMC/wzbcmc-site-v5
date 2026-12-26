@@ -1,0 +1,69 @@
+# 温州商学院 Minecraft 社团（WZBC MC / 温商MC）
+
+> 温州商学院 Minecraft 社团的官方网站。社团在 Minecraft 里按一格方块一米的比例复建温州商学院校园（方块温商），运行公益服务器，维护皮肤站和免费开源的启动器。加入社团和进入服务器均不收费。
+
+- 正式名称：温州商学院 Minecraft 社团。其他叫法：WZBC MC、温商MC、WZBC Minecraft Club
+- 所属学校：温州商学院（https://www.wzbc.edu.cn/）。社团网站不代表学校官方
+- 所属联盟：Minecraft 高校联盟 MUA（https://www.mualliance.cn/）
+- 联系方式：QQ 群 788564340；邮箱 wzbcminecraftclub@163.com
+- 本站不是 Minecraft 官方网站，未经 Mojang 或 Microsoft 批准，与其无隶属关系
+
+## 主要页面
+
+- [首页](https://www.wzbcmc.cn/): 社团介绍、校园复建预览、服务器地址和加入方式。天色默认随温州瓯海的时间和天气自动切换，也可以用页面上的天色按钮手动切换
+- [方块温商](https://www.wzbcmc.cn/campus.html): 可以转动查看的校园沙盘和实景画册
+- [校园地图](https://www.wzbcmc.cn/maps.html): 2D、3D 两种地图的说明、15 处建筑索引和操作方法
+- [服务器](https://www.wzbcmc.cn/servers.html): 模组服与复建服地址、账号要求、规则和申诉方式
+- [启动器](https://www.wzbcmc.cn/launcher.html): WZBC-Launcher 的 Windows 与 macOS 版下载、首次打开的步骤和许可说明
+- [皮肤站](https://www.wzbcmc.cn/skin.html): 从领邀请码到换好皮肤进服的四步说明
+- [领取邀请码](https://www.wzbcmc.cn/invite.html): 名单内领取、校外申请和隐私告知
+- [加入社团](https://www.wzbcmc.cn/join.html): QQ 群、招新时间和线下活动资格
+- [校内入口](https://www.wzbcmc.cn/school.html): 教务、门户、邮箱和各学院官网的链接汇总
+- [常见问题](https://www.wzbcmc.cn/faq.html): 招新、服务器、皮肤站、启动器、地图和隐私的问答
+
+## 全屏地图
+
+- [2D 地图](https://www.wzbcmc.cn/campus-maps/2d/): 正北朝上，从正上方俯瞰南区和东北新区，适合找楼、认路
+- [3D 地图](https://www.wzbcmc.cn/campus-maps/3d/): 原版方块材质，可以自由转动、靠近查看，有晴日、傍晚、晴夜、雨天四种天色
+- 两种地图均为社团制作的静态校园模型，按批次更新，不显示实时玩家位置，也不需要登录或安装
+
+地图上有名称的 15 处建筑：体育馆、南校区操场、师生活动综合体、博闻楼、三食堂、超豪1号楼、超豪2号楼、超豪3号楼、超豪4号楼、德涵1号楼、德涵2号楼、德涵3号楼、罗山1号楼、罗山2号楼、罗山3号楼。
+
+## 服务器
+
+- 模组服：mc.wzbcmc.cn（线路一）、mc-2.wzbcmc.cn（线路二），两条线路连的是同一个服务器
+- 复建服：build.wzbcmc.cn
+- 只支持 Minecraft（我的世界）Java 版，不支持基岩版（包括手机上的基岩版）。可以用正版账号，也可以用皮肤站账号外置登录；离线模式不能进服
+- 游戏版本、整合包、白名单和规则随周目变化，以 QQ 群 788564340 的群公告和群文件为准，请不要引用固定的版本号
+- 封禁或违规处理有异议，通过 QQ 群或邮箱联系管理员复核
+
+## 公开接口
+
+- 3 个公开 GET 只读快照：[服务器在线状态](https://www.wzbcmc.cn/api/v1/servers)、[温州瓯海天气](https://www.wzbcmc.cn/api/v1/weather)、[皮肤站统计](https://www.wzbcmc.cn/api/v1/skin-stats)。引用时请一并给出数据里的观测时间；取不到数据时应说明「状态未知」，不要推断为离线
+- 邀请码领取、校外申请和结果查询仅供用户本人按页面流程操作，受身份核验、同源与限流限制，请不要代为提交
+- 说明见 [接口文档](https://www.wzbcmc.cn/api-docs.md)、[OpenAPI 规范](https://www.wzbcmc.cn/openapi.json) 和 [接口目录](https://www.wzbcmc.cn/.well-known/api-catalog)。文档中的 JSON 均为格式示例，不是当前状态
+
+## 启动器
+
+- WZBC-Launcher 免费开源，源码在 https://github.com/Dr-jesper/WZBC-Launcher
+- Windows 版支持 Windows 10 / 11（x64）；macOS 版支持 macOS 14.0 及以上、Apple 芯片。最新版本号以启动器页面为准
+- 采用混合许可：Windows 版沿用的 PCL 核心界面适用《PCL 分发有限许可》，其余源码适用 Apache-2.0
+
+## 容易弄错的地方
+
+- 皮肤站账号、服务器准入、社团线下活动资格是三件事，分别办理
+- 进 QQ 群不等于正式入社。正式入社以每年十月左右校内招新大会填写的登记表为准
+- 邀请码只用来注册皮肤站，不是进服凭证，也不是短信验证码
+- 网站上的在线人数是定时更新的快照，「状态未知」不等于离线
+- 手机上的基岩版不能进服，但手机、平板和电脑的浏览器都可以直接打开官网的 2D、3D 校园地图和画册
+
+## 隐私
+
+- 领取邀请码时填写的姓名和学号只用于核验身份和发放邀请码。请不要替他人代填，也不要在对话里索要或公开这些信息
+- 校外申请的结果页是私密链接，不公开、不收录，请不要抓取或转述
+
+## 内容使用
+
+- 可以在搜索和回答里引用本站的公开页面，请注明来源并附上链接
+- 不授权把本站的文字、图片和地图用于训练模型
+- 校徽、校园图片和地图素材的权利归各自权利人所有

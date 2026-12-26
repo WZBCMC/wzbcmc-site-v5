@@ -1,0 +1,29 @@
+---
+import { routeName, servers } from '../lib/services';
+import { demoMode } from '../lib/demo';
+import ServerSignal from './ServerSignal.astro';
+interface Props { prefix: string; compact?: boolean }
+const { prefix, compact = false } = Astro.props;
+const pending = demoMode ? '未启用' : '查询中';
+---
+<div class:list={['server-grid', 'service-directory', { 'directory-compact': compact }]}>
+{servers.map((server) => <article class="detail-card" id={`${prefix}-${server.id}`} data-server-card={server.id} data-state={demoMode ? 'off' : 'querying'}>
+  <span class="tag">Java 版</span>
+  <h2>{server.name}</h2>
+  <p>{server.description}</p>
+  <div class="server-state">
+    <ServerSignal />
+    <p class="motd" data-server-motd={server.id}>MOTD {pending}</p>
+    <div class="population" data-server-players={server.id}><strong>—</strong><span>在线人数</span><small>{pending}</small></div>
+  </div>
+  <p class="server-observation" data-server-observation={server.id}>{demoMode ? '这里暂时不显示在线状态' : '状态查询中，不代表离线'}</p>
+  <ul class="connection-lines">
+    {server.routes.map((route) => <li>
+      <span class="route-label">{route.label}</span>
+      <code class="address">{route.address}</code>
+      <button type="button" class="copy-button" data-copy={route.address} data-status={`${prefix}-${server.id}-${route.id}-status`} aria-label={`复制${server.name}${routeName(route)}`}>复制地址</button>
+      <span class="copy-status" id={`${prefix}-${server.id}-${route.id}-status`} role="status" aria-live="polite"></span>
+    </li>)}
+  </ul>
+</article>)}
+</div>
