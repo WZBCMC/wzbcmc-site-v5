@@ -25,7 +25,7 @@ describe('本地标题字体', () => {
     expect(hint + missing('WZBC Heading', text.site)).toBe(hint);
   });
   it('雨夜标题与画册宋体没有漏字', () => {
-    expect(text.light).toContain('亮');
+    expect(text.light).toContain('明');
     expect(hint + missing('WZBC Light', text.light)).toBe(hint);
     expect(text.serif).toContain('册');
     expect(hint + missing('WZBC Serif', text.serif)).toBe(hint);
