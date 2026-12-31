@@ -186,7 +186,7 @@ export function initCarousels(scope: ParentNode = document): CarouselController[
       const target = requested, id = ++requestId;
       cancelLoad?.(); clearTimer();
       busy = true; sync(); media.setAttribute('aria-busy', 'true');
-      say(manual && target !== current ? '正在载入影像…' : '');
+      say(manual && target !== current ? '正在加载实景图…' : '');
       try {
         const slide = slides[target];
         if (!slide) return;
@@ -201,7 +201,7 @@ export function initCarousels(scope: ParentNode = document): CarouselController[
       } catch {
         if (id !== requestId) return;
         requested = current; userPaused = true;
-        say('影像载入失败，已保留当前图并暂停。可选其他圆点、方向键或左右滑动切换，也可浏览图库。', true);
+        say('图片加载失败，已保留当前画面并暂停轮播。可点击其他缩略图、使用方向键或左右滑动切换，也可前往校园画册。', true);
       } finally {
         if (id === requestId) { busy = false; media.removeAttribute('aria-busy'); sync(); }
       }
@@ -209,7 +209,7 @@ export function initCarousels(scope: ParentNode = document): CarouselController[
     buttons.forEach((button, i) => button?.addEventListener('click', () => { void select(i); }));
     const setPaused = (value: boolean): void => {
       userPaused = value;
-      say(userPaused ? '自动切换已锁定暂停，再按空格键解除。' : '已解除暂停；移出指针和焦点后继续自动切换。');
+      say(userPaused ? '自动轮播已暂停，再按空格键继续。' : '已恢复自动轮播，移开鼠标或焦点后继续切换。');
       sync();
     };
     toggle?.addEventListener('click', () => setPaused(!userPaused));
@@ -274,7 +274,7 @@ export function initCarousels(scope: ParentNode = document): CarouselController[
         slides[0]?.el.classList.add('image-unavailable');
         if (current === 0) {
           userPaused = true;
-          say('首张影像载入失败，可用方向键、左右滑动切换，或浏览复建图库。', true);
+          say('首张图片加载失败，可使用方向键或左右滑动切换，或前往校园画册。', true);
           sync();
         }
       };

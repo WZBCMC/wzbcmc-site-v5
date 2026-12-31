@@ -39,7 +39,7 @@ const winds = ['北', '东北', '东', '东南', '南', '西南', '西', '西北
       {walk.map((stop, index) => <article class="spot is-stop" data-spot={stop.id} aria-labelledby={`${stop.id}-name`}>
         <div class="spot-photo"><Photo id={stop.photo} sizes="(max-width: 860px) 45vw, 380px" /></div>
         <div class="spot-text"><h2 id={`${stop.id}-name`}>{stop.name}<small>第 {index + 1} 站，共 {walk.length} 站</small></h2><p>{stop.note}</p></div>
-        <div class="spot-links"><button type="button" data-step="-1" disabled={index === 0}>上一站</button><button type="button" class="is-solid" data-step="1">{index === walk.length - 1 ? '走完了，看全景' : '往前走'}</button><a href={mapLink('3d', { stop: index })}>3D 路线</a><a href={mapLink('2d', { stop: index })}>2D 路线</a></div>
+        <div class="spot-links"><button type="button" data-step="-1" disabled={index === 0}>上一站</button><button type="button" class="is-solid" data-step="1">{index === walk.length - 1 ? '回到全景' : '往前走'}</button><a href={mapLink('3d', { stop: index })}>3D 路线</a><a href={mapLink('2d', { stop: index })}>2D 路线</a></div>
       </article>)}
     </div>
   </div>

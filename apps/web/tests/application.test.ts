@@ -213,7 +213,7 @@ describe('结果页', () => {
   });
   it('剩余时间按服务器的时钟算，电脑时间不准也不会错', async () => {
     const now = Date.now(), { text } = await setup(`#${TOKEN}`, json({ status: 'pending', expiresAt: Math.floor(now / 1000) + 3600 }, 200, { date: new Date(now - 86_400_000).toUTCString() }));
-    expect(text()).toMatch(/还剩1 天/);
+    expect(text()).toMatch(/剩余时间1 天/);
   });
   it('同一个标签页里又粘贴一条：换成新的，地址栏再次清干净', async () => {
     const { fake } = await setup(`#${TOKEN}`, json({ status: 'pending', expiresAt: at }), json({ status: 'used', expiresAt: at })), other = '12'.repeat(32);

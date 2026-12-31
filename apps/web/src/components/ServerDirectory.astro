@@ -16,7 +16,7 @@ const pending = demoMode ? '未启用' : '查询中';
     <p class="motd" data-server-motd={server.id}>MOTD {pending}</p>
     <div class="population" data-server-players={server.id}><strong>—</strong><span>在线人数</span><small>{pending}</small></div>
   </div>
-  <p class="server-observation" data-server-observation={server.id}>{demoMode ? '这里暂时不显示在线状态' : '状态查询中，不代表离线'}</p>
+  <p class="server-observation" data-server-observation={server.id}>{demoMode ? '当前暂不显示在线状态' : '状态查询中，不代表离线'}</p>
   <ul class="connection-lines">
     {server.routes.map((route) => <li>
       <span class="route-label">{route.label}</span>

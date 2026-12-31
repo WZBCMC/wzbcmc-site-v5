@@ -29,7 +29,7 @@ const pending = demoMode ? '状态未接入' : '查询中';
       <strong>—</strong><span>在线人数</span><small>{pending}</small>
     </div>
     <p class="home-server-feedback" id={`home-${server.id}-copy`} role="status" aria-live="polite" aria-atomic="true" data-transient></p>
-    <p class="vh" data-server-observation={server.id}>{server.name} · {demoMode ? '静态 Demo，在线状态未启用' : '状态查询中，不代表离线'}</p>
+    <p class="vh" data-server-observation={server.id}>{server.name} · {demoMode ? '当前未接入实时在线状态' : '状态查询中，不代表离线'}</p>
   </article>)}
   <a class="server-help" href="/servers.html" data-dialog-open="server-dialog" aria-haspopup="dialog" aria-controls="server-dialog">连接说明</a>
 </section>

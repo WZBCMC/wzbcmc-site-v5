@@ -3,7 +3,7 @@ import { statusApiEnabled } from '../lib/demo';
 import { onStage, unseen } from './prerender';
 
 type Item = { id: string; freshness: 'fresh' | 'stale' | 'unknown'; players: number | null; motd: string; icon: string | null; source: string; observed: number | null };
-const unknown = (id: string): Item => ({ id, freshness: 'unknown', players: null, motd: '未取到状态，不代表离线', icon: null, source: '', observed: null });
+const unknown = (id: string): Item => ({ id, freshness: 'unknown', players: null, motd: '暂未获取状态，不代表离线', icon: null, source: '', observed: null });
 /** 两个服务器各一张 32 KiB 的图标，编码后约 87 KB，再加名称与 MOTD */
 const LIMIT = 131_072 + 8192;
 /** 接口只给 PNG；32 KiB 编码以后不超过 43,692 个字符，其余一律当作没有图标 */

@@ -188,7 +188,7 @@ function runMap(root: HTMLElement): void {
     const picked = document.activeElement instanceof HTMLElement && body.contains(document.activeElement);
     all('[data-card]').forEach((card) => card.toggleAttribute('data-on', card.dataset.card === id));
     root.toggleAttribute('data-picked', !!id); clear.hidden = !id && !input.value;
-    all('[data-near]').forEach((button) => { button.setAttribute('aria-pressed', String(near)); button.textContent = near ? '看全貌' : '凑近看'; });
+    all('[data-near]').forEach((button) => { button.setAttribute('aria-pressed', String(near)); button.textContent = near ? '查看全貌' : '近距查看'; });
     all('[data-go]').forEach((link) => { if (link.dataset.go === id) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
     names.forEach(({ el, id: own }) => el.toggleAttribute('data-on', own === chosen));
     stops.forEach(({ el }, i) => { el.toggleAttribute('data-on', i === stop); el.toggleAttribute('data-past', stop !== undefined && i < stop); });
@@ -232,7 +232,7 @@ function runMap(root: HTMLElement): void {
   const mark = (): void => {
     root.dataset.view = view; document.title = document.title.replace(/[23]D 地图/, `${view.toUpperCase()} 地图`);
     all<HTMLAnchorElement>('[data-hop]').forEach((link) => {
-      if ('hopOther' in link.dataset) { const to: MapView = view === '2d' ? '3d' : '2d'; link.dataset.hop = to; link.href = linkTo(to); link.textContent = to === '2d' ? '换成俯瞰' : '换成立体'; } else if (link.closest('.map-switch')) { if (link.dataset.hop === view) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); }
+      if ('hopOther' in link.dataset) { const to: MapView = view === '2d' ? '3d' : '2d'; link.dataset.hop = to; link.href = linkTo(to); link.textContent = to === '2d' ? '切至 2D 俯瞰' : '切至 3D 立体'; } else if (link.closest('.map-switch')) { if (link.dataset.hop === view) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); }
     });
   };
   const plain = (event: MouseEvent): boolean => !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button);

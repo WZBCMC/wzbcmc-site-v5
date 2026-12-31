@@ -22,11 +22,11 @@ const modded = servers[0]!.routes[0]!.address;
 <HomeOpening>
   <h1 class="hero-brand-title" id="hero-title" aria-label="温州商学院 Minecraft 社团官网 · 方块温商（校园复建）">
     <span class="title-day" aria-hidden="true" data-leave>遇见另一座</span>
-    <span class="title-night" aria-hidden="true" data-leave>天黑以后，<br>校园还<em>亮着</em>。</span>
-    <span class="title-rain" aria-hidden="true" data-leave>下着雨，<br>也来<em>走走</em>。</span>
+    <span class="title-night" aria-hidden="true" data-leave>夜幕之下，<br>灯火<em>点亮</em>校园。</span>
+    <span class="title-rain" aria-hidden="true" data-leave>细雨之中，<br>静看<em>校园</em>。</span>
   </h1>
   <div class="hero-side">
-    <p class="hero-lead" data-leave>在方块之间，<br>创造属于我们的校园世界。</p>
+    <p class="hero-lead" data-leave>以方块重现校园，<br>让记忆成为风景</p>
     <div class="hero-cta" data-leave="lift"><a class="button glass button-main" data-lens="main" href="/campus.html" data-leave="fade" data-enter>走进方块温商</a><a class="button glass" data-lens="btn" data-leave="fade" href="/campus.html#album">翻开画册</a></div>
   </div>
   <div class="hero-foot"><HomeServers /><SkyDemo /></div>
@@ -44,7 +44,7 @@ const modded = servers[0]!.routes[0]!.address;
 
 <section class="come" id="join" aria-labelledby="come-title">
   <SkyPhoto day="stand" dusk="sunset" night="nightdorm" rain="rainplaza" />
-  <div class="come-head"><h2 class="big" id="come-title">三步，走进来。</h2><p>不必已经是建筑高手，带上好奇心就行。</p></div>
+  <div class="come-head"><h2 class="big" id="come-title">三步，开启联机。</h2><p>不要求建筑或红石基础，欢迎直接加入。</p></div>
   <ol class="come-steps slab" data-reveal-stagger>
     <li><b>1</b><h3>加入社团 QQ 群</h3><p>通知、版本说明和提问都在群里。</p><button type="button" class="come-act needs-js" data-copy={serviceLinks.qqGroup} data-status="come-status" data-copy-success="群号已复制，可在 QQ 中搜索并申请加入。" data-copy-error={`复制未成功，请手动输入群号 ${serviceLinks.qqGroup}。`}>复制群号 {serviceLinks.qqGroup}</button><noscript><span class="come-act">群号 {serviceLinks.qqGroup}</span></noscript></li>
     <li><b>2</b><h3>需要皮肤时，注册皮肤站</h3><p>{inviteApiEnabled ? `名单内的同学用姓名和 11 位学号领取邀请码，${inviteApplicationEnabled ? '名单外可以在线申请。' : '名单外请联系管理员。'}` : '注册需要邀请码。领取服务正在接入，可先查看流程，或联系管理员。'}</p><a class="come-act" href="/invite.html">{inviteApiEnabled ? '领取邀请码' : '查看领取说明'} <Arrow /></a></li>
@@ -55,7 +55,7 @@ const modded = servers[0]!.routes[0]!.address;
 
 <section class="closing" aria-labelledby="closing-title">
   <SkyPhoto day="overlook" dusk="tower" night="nightchannel" rain="rainroad" />
-  <div class="reveal"><h2 class="big" id="closing-title">下一块方块，<br>由你放下。</h2><p>先加入 QQ 群，了解近期的活动与安排。</p></div>
+  <div class="reveal"><h2 class="big" id="closing-title">下一处建筑，<br>由你搭建。</h2><p>先加入 QQ 群，了解近期的活动与安排。</p></div>
   <a class="button" href="/join.html">加入社团</a>
 </section>
 </main>

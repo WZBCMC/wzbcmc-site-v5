@@ -22,12 +22,12 @@ import { inviteApiEnabled, inviteApplicationEnabled, inviteReceiptEnabled } from
 <section class="detail-card" id="apply"><span class="tag">校外 / 未登记</span><h2>申请管理员审核</h2><p>不在名单内、未登记或非本校的同学，请填写此表。无需学号，也无需上传证件。</p>
 <form class="invite-form" data-apply-form data-apply-enabled={inviteApplicationEnabled ? 'true' : 'false'} novalidate>
 <fieldset disabled={!inviteApplicationEnabled} aria-describedby="review-help"><legend>{inviteApplicationEnabled ? '填写申请' : inviteReceiptEnabled ? '填写申请（暂停接收）' : '填写申请（待启用）'}</legend>
-<label>称呼<input type="text" name="displayName" autocomplete="nickname" maxlength={NAME_MAX * 2} required aria-describedby="apply-name-error" placeholder="管理员怎么称呼你" /></label><p class="field-error" id="apply-name-error" data-apply-error="displayName" role="alert" hidden></p>
-<label><span>联系邮箱<small>选填，方便管理员认出你；结果不会发到邮箱</small></span><input type="email" name="email" autocomplete="email" maxlength="254" aria-describedby="apply-email-error" placeholder="name@example.com" /></label><p class="field-error" id="apply-email-error" data-apply-error="email" role="alert" hidden></p>
+<label>称呼<input type="text" name="displayName" autocomplete="nickname" maxlength={NAME_MAX * 2} required aria-describedby="apply-name-error" placeholder="常用昵称或称呼" /></label><p class="field-error" id="apply-name-error" data-apply-error="displayName" role="alert" hidden></p>
+<label><span>联系邮箱<small>选填，仅便于管理员核对身份；结果不会发到邮箱</small></span><input type="email" name="email" autocomplete="email" maxlength="254" aria-describedby="apply-email-error" placeholder="name@example.com" /></label><p class="field-error" id="apply-email-error" data-apply-error="email" role="alert" hidden></p>
 <label><span>申请说明<small data-apply-count>0 / {REASON_MAX}</small></span><textarea name="reason" rows="5" required aria-describedby="apply-reason-error" placeholder="请说明你的身份、了解渠道与参与意向，可分段填写。"></textarea></label><p class="field-error" id="apply-reason-error" data-apply-error="reason" role="alert" hidden></p>
 <button type="submit" class="button" disabled={!inviteApplicationEnabled}>{inviteApplicationEnabled ? '提交申请' : inviteReceiptEnabled ? '暂停接收新申请' : '审核服务准备中'}</button></fieldset>
 <p class="invite-result" data-apply-status role="status" aria-live="polite" hidden></p>
-<p id="review-help" class="service-notice">{inviteApplicationEnabled ? '提交成功后会获得一条私密链接，审核进度和邀请码均通过该链接查看，请立即复制并妥善保存。10 分钟内最多提交 3 次，最长等待 7 天。' : inviteReceiptEnabled ? '已经提交过的不受影响，请打开当时保存的私密链接查看进度。' : '开放以后，提交成功会得到一条私密链接，审核进度和邀请码都在那里看。现在填写不会发送。'}</p>
+<p id="review-help" class="service-notice">{inviteApplicationEnabled ? '提交成功后会获得一条私密链接，审核进度和邀请码均通过该链接查看，请立即复制并妥善保存。10 分钟内最多提交 3 次，最长等待 7 天。' : inviteReceiptEnabled ? '已经提交过的不受影响，请打开当时保存的私密链接查看进度。' : '开放后，提交成功将获得一条私密链接，审核进度与邀请码均通过该链接查看；当前暂未启用提交。'}</p>
 </form>
 {inviteApplicationEnabled && <div class="aura" data-apply-done tabindex="-1" role="group" aria-labelledby="apply-done-title" hidden><SkyPhoto day="channel" dusk="sunset" night="nightchannel" rain="rainroad" /><div class="glass receipt-card">
 <span class="receipt-tag" data-tone="good">已提交</span><h3 id="apply-done-title">先保存这条私密链接</h3>
@@ -47,7 +47,7 @@ import { inviteApiEnabled, inviteApplicationEnabled, inviteReceiptEnabled } from
 <li><span class="agreement-label">账号行为规范</span><span class="agreement-text">若您通过本平台邀请码注册的账号在服务器内从事被社团管理团队一致认定为“不合规”的活动（包括但不限于作弊、恶意破坏、散布不当言论等），社团管理者有权立即对该皮肤站账号、对应的 IP 地址以及游戏 ID 实施永久封禁，并保留向 MUA（Minecraft 高校联盟）上报违规行为的权利。</span></li>
 <li><span class="agreement-label">安全与滥用防范</span><span class="agreement-text">我们致力于维护服务器的安全稳定。严禁任何形式的网络攻击、渗透测试、压力测试或利用系统漏洞谋取不正当利益的行为；一经发现，将依法追责并移交相关部门处理。</span></li>
 <li><span class="agreement-label">隐私保护</span><span class="agreement-text">我们收集您的姓名和学号<strong>仅用于身份核验与邀请码发放</strong>，承诺严格保密，未经您授权不会泄露给第三方，也不会用于其他用途。为发现反复尝试和滥用，领取时会留一份审计记录，只写时间、随机编号、处理结果，以及学号与来源 IP 的当日假名（加密换算后截短，每天更换）；<strong>不写姓名，也不写学号和 IP 的原文</strong>。审计记录按日轮转保存，由站点运维定期清理，约 30 天一个周期。</span></li>
-<li><span class="agreement-label">校外申请资料</span><span class="agreement-text">称呼、邮箱（选填）和申请说明会交给皮肤站，<strong>只用于管理员审核</strong>，管理员看到的邮箱隐去了 @ 前面的部分。等待审核最长 7 天，有结果后再保留 48 小时，到期自动删除这三项。为防止滥用，提交次数只按来源 IP 和邮箱的加密摘要来数。私密链接里的凭证由你的浏览器生成，提交时只发送它的摘要，查询结果时才会发送凭证本身。</span></li>
+<li><span class="agreement-label">校外申请资料</span><span class="agreement-text">称呼、邮箱（选填）和申请说明会交给皮肤站，<strong>只用于管理员审核</strong>，管理员看到的邮箱隐去了 @ 前面的部分。等待审核最长 7 天，有结果后再保留 48 小时，到期自动删除这三项。为防止滥用，提交次数仅按来源 IP 与邮箱的加密摘要计数。私密链接中的凭证由您的浏览器本地生成，提交时仅发送其摘要，查询结果时才发送凭证本身。</span></li>
 <li><span class="agreement-label">风险提示</span><span class="agreement-text">互联网环境存在诸多不确定因素，请妥善保管您的邀请码和个人信息；因个人原因导致的信息泄露或损失，责任自负。</span></li>
 </ul>
 </section>

@@ -13,7 +13,7 @@ const plan = (name: string): { src: string; srcset: string } => { const large = 
 
   <header class="cover" data-cover>
     <div class="cover-left">
-      <p class="cover-lead"><i>在方块之间，</i><i>创造属于我们的</i><i>校园世界。</i><br><i>照片全部取自</i><i>社团复建的校园。</i></p>
+      <p class="cover-lead"><i>以方块重现校园，</i><i>让记忆成为风景</i><br><i>照片均取自</i><i>社团复建的校园。</i></p>
       <h2 class="cover-title" id="album-title" aria-label="以方块为尺" data-cover-letters><i>以</i><i>方</i><i>块</i><i>为</i><i>尺</i></h2>
       <ol class="toc">{chapters.map(([id, name], index) => <li><a href={`#${id}`}>{name}<b>{String(index + 1).padStart(2, '0')}</b></a></li>)}</ol>
     </div>

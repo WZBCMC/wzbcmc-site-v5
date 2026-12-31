@@ -57,7 +57,7 @@ export function initApply(root: ParentNode = document): void {
         if (!answer.keep) held = null;
         wait = answer.wait;
         say(`${answer.message}${answer.keep ? '已填写的内容仍保留，未作改动再次提交不会重复登记。' : ''}`, 'error');
-      } catch { say('这个浏览器没能完成提交，请换一个浏览器再试。', 'error'); }
+      } catch { say('当前浏览器无法完成提交，请更换浏览器后重试。', 'error'); }
       finally { busy = false; hold(wait); }
     })();
   });

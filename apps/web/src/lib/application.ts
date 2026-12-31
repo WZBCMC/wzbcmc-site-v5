@@ -78,7 +78,7 @@ export async function submitApplication(attempt: Attempt, pause = (seconds: numb
     if (status === 200 && typeof data?.ref === 'string' && /^[0-9a-f]{16}$/.test(data.ref)) return { ok: true, ref: data.ref };
     const keep = status === 0 || status === 200 || status === 429 || status >= 500;
     if (keep && tries < RETRIES && wait <= PATIENCE) { await pause(Math.max(wait, 2) + Math.random()); continue; }
-    const message = status === 0 || status === 200 ? '没有等到回应，申请可能已经送到。' : wordsOf(data) ?? (status === 429 ? '提交过于频繁，请稍后再试。' : keep ? '申请服务暂时不可用。' : '申请没有被接受，请核对后再试。');
+    const message = status === 0 || status === 200 ? '请求超时未收到响应，申请可能已提交成功。' : wordsOf(data) ?? (status === 429 ? '提交过于频繁，请稍后再试。' : keep ? '申请服务暂时不可用。' : '申请未能提交，请核对填写内容后再试。');
     return { ok: false, status, message, keep, wait };
   }
 }
@@ -111,7 +111,7 @@ export async function lookUp(token: string, skinSite: string, pageHost: string):
   const { status, data, wait, now } = await post(RECEIPT_URL, JSON.stringify({ token }));
   const receipt = status === 200 ? parseReceipt(data, skinSite, pageHost) : null;
   if (receipt) return { ok: true, receipt, drift: now - Date.now() };
-  return { ok: false, missing: status === 404 && data !== null, wait, message: status === 0 ? '没有等到回应，请检查网络后再试。' : status === 200 ? '查询服务的回答有误，请稍后再试。' : wordsOf(data) ?? (status === 429 ? '查询过于频繁，请稍后再试。' : '查询服务暂时不可用，请稍后再试。') };
+  return { ok: false, missing: status === 404 && data !== null, wait, message: status === 0 ? '请求超时未收到响应，请检查网络后再试。' : status === 200 ? '查询返回数据异常，请稍后再试。' : wordsOf(data) ?? (status === 429 ? '查询过于频繁，请稍后再试。' : '查询服务暂时不可用，请稍后再试。') };
 }
 
 const DAY = 86_400_000;

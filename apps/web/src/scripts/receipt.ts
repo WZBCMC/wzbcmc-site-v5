@@ -66,9 +66,9 @@ export function initReceipt(root: ParentNode = document): void {
     try { answer = await lookUp(asked, serviceLinks.skin, location.hostname); }
     finally { busy = false; card.removeAttribute('aria-busy'); }
     if (asked !== token) { void query(); return; } // 等的时候又打开了另一条链接
-    if (answer.ok === true) { drift = answer.drift; show(answer.receipt); say(`刚刚查过，${new Date().toLocaleTimeString('zh-CN', { hour12: false })}。`); }
+    if (answer.ok === true) { drift = answer.drift; show(answer.receipt); say(`已于 ${new Date().toLocaleTimeString('zh-CN', { hour12: false })} 更新结果。`); }
     else if (answer.missing) { token = ''; show(null); view('unknown'); }
-    else if (shown) say(`${answer.message}下面还是上一次查到的结果。`);
+    else if (shown) say(`${answer.message}下方仍为上一次查询结果。`);
     else { fill('trouble', answer.message); view('trouble'); }
     cool(answer.ok === true ? GAP : Math.max(GAP, answer.wait));
   };
@@ -80,7 +80,7 @@ export function initReceipt(root: ParentNode = document): void {
 
   refresh.addEventListener('click', () => { if (!refresh.disabled) void query(); });
   bindCopy(part<HTMLButtonElement>('copycode'), part('codecopied'), () => shown?.code ?? '', { ok: '已复制邀请码。', fail: '没有复制成功，请选中上面的邀请码手动复制。' });
-  bindCopy(part<HTMLButtonElement>('copylink'), part('linkcopied'), () => token && `${location.origin}/invite-result#${token}`, { ok: '已复制这条私密链接，请自己留存。', fail: '没有复制成功，请回到保存链接的地方查看。' });
+  bindCopy(part<HTMLButtonElement>('copylink'), part('linkcopied'), () => token && `${location.origin}/invite-result#${token}`, { ok: '私密链接已复制，请妥善保存。', fail: '没有复制成功，请回到保存链接的地方查看。' });
   // 在同一个标签页里又粘贴了一条私密链接：浏览器不会重新打开页面
   window.addEventListener('hashchange', () => { const next = takeHash(window); if (next !== null) open(next); });
   open(found);
